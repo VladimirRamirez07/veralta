@@ -38,7 +38,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | 0 | Base del proyecto, CI y controles | Hecha |
 | 1 | Personaje en tercera persona y cámara | Hecha |
 | 2 | Terreno de la isla y sus 6 zonas | Hecha |
-| 3 | El mapa que se dibuja y los marcadores | Pendiente |
+| 3 | El mapa que se dibuja y los marcadores | Hecha |
 | 4 | Día y noche, bruma, linterna y Sombras | Pendiente |
 | 5 | NPCs, diálogos y Kiko | Pendiente |
 | 6 | Misiones, diario e inventario | Pendiente |
@@ -70,6 +70,9 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 | Mapa | M o Tab | Back / Select |
 | Linterna | F | Y |
 | Pausa | Esc | Start |
+| En el mapa: poner marcador | Clic izquierdo | A (con el cursor del stick) |
+| En el mapa: quitar marcador | Clic derecho | X |
+| En el mapa: tipo de marcador | 1 a 4 | Y |
 
 Los controles se definen en [`tools/setup_input.gd`](tools/setup_input.gd), que los escribe en `project.godot`.
 
