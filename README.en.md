@@ -40,7 +40,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | 2 | Island terrain and its 6 zones | Done |
 | 3 | The self-drawing map and markers | Done |
 | 4 | Day and night, mist, lantern and Shadows | Done |
-| 5 | NPCs, dialogue and Kiko | Pending |
+| 5 | NPCs, dialogue and Kiko | Done |
 | 6 | Quests, journal and inventory | Pending |
 | 7 | Climbing, glider, light puzzles and lookouts | Pending |
 | 8 | Full three-act story | Pending |

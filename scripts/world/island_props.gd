@@ -389,6 +389,12 @@ func _build_dock() -> void:
 	var start_z := 455.0
 	var length := 52.0
 	_solid(dock, _box(Vector3(4, 0.3, length)), PALETTE.wood, Transform3D(Basis(), Vector3(0, deck_y, start_z + length / 2.0)))
+	# Rampa suave desde la playa hasta la tabla del muelle.
+	var ramp_len := 10.0
+	var low := IslandData.height_at(0.0, start_z - ramp_len) - 0.05
+	var rise := deck_y + 0.15 - low
+	var tilt := atan2(rise, ramp_len)
+	_solid(dock, _box(Vector3(4, 0.3, ramp_len / cos(tilt))), PALETTE.wood, Transform3D(Basis(Vector3.RIGHT, -tilt), Vector3(0, low + rise / 2.0 - 0.15, start_z - ramp_len / 2.0)))
 	var z := start_z + 4.0
 	while z < start_z + length:
 		for x in [-1.8, 1.8]:

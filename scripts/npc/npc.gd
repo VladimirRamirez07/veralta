@@ -1,0 +1,231 @@
+class_name Npc
+extends CharacterBody3D
+## Habitante de la isla. Sigue un horario (donde esta a cada hora y que hace
+## ahi), camina con navegacion por el pueblo o en linea recta fuera de el, se
+## mete a su casa de noche y conversa con Lia mirandola de frente.
+##
+## Cada entrada del horario: {from, to, anchor, activity, radius}
+##   activity: "stand" (quieto), "wander" (pasea dentro de radius) o "home"
+##   (camina hasta su puerta y entra; queda oculto hasta la siguiente entrada).
+
+signal talk_requested(npc: Npc)
+
+const WALK_SPEED: float = 1.9
+const ARRIVE_DISTANCE: float = 0.9
+const GRAVITY: float = 24.0
+const WANDER_PAUSE: float = 5.0
+
+@export var id: String = ""
+@export var display_name: String = ""
+
+var look: Dictionary = {}
+var schedule: Array = []
+## Nombre de ancla -> posicion en el mundo (las arma Villagers).
+var anchors: Dictionary = {}
+var day_night: DayNight
+var use_navigation: bool = true
+var is_home: bool = false
+var is_talking: bool = false
+var current_entry: Dictionary = {}
+
+var _target: Vector3
+var _has_target: bool = false
+var _wander_wait: float = 0.0
+var _rng := RandomNumberGenerator.new()
+var _agent: NavigationAgent3D
+var _body: Node3D
+var _interactable: Interactable
+var _step: float = 0.0
+var _talk_partner: Node3D
+## Puerta por donde entro a su casa (por ahi sale despues).
+var _home_spot: Vector3
+
+
+func _ready() -> void:
+	collision_layer = 8
+	collision_mask = 1
+	_rng.seed = hash(id)
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 1.6 * float(look.get("height", 1.0))
+	shape.shape = capsule
+	shape.position = Vector3(0, capsule.height / 2.0, 0)
+	add_child(shape)
+	_body = FigureBuilder.build(self, look)
+	_agent = NavigationAgent3D.new()
+	_agent.path_desired_distance = 0.6
+	_agent.target_desired_distance = ARRIVE_DISTANCE
+	_agent.radius = 0.35
+	add_child(_agent)
+	_interactable = Interactable.new()
+	_interactable.prompt = "Hablar con " + display_name
+	_interactable.position = Vector3(0, 1.0, 0)
+	_interactable.interacted.connect(func(_by: Player) -> void: talk_requested.emit(self))
+	add_child(_interactable)
+	refresh_schedule(true)
+
+
+## Entrada del horario para una hora del dia.
+func entry_for(hour: float) -> Dictionary:
+	for e in schedule:
+		var from: float = e.from
+		var to: float = e.to
+		var inside := (hour >= from and hour < to) if from < to else (hour >= from or hour < to)
+		if inside:
+			return e
+	return schedule[0] if not schedule.is_empty() else {}
+
+
+func anchor_position(anchor: String) -> Vector3:
+	return anchors.get(anchor, global_position)
+
+
+## Revisa el horario. Con snap, aparece directo en su lugar (al cargar o en pruebas).
+func refresh_schedule(snap: bool = false) -> void:
+	if day_night == null or schedule.is_empty():
+		return
+	var e := entry_for(day_night.time_of_day)
+	if e == current_entry and not snap:
+		return
+	var leaving_home: bool = is_home and e.get("activity") != "home"
+	current_entry = e
+	var spot := anchor_position(e.anchor)
+	if leaving_home:
+		_set_home(false)
+		global_position = _home_spot
+	if snap:
+		global_position = spot
+		velocity = Vector3.ZERO
+		_set_home(e.activity == "home")
+		_has_target = false
+		return
+	_set_target(spot)
+
+
+## Vuelve a pedir el camino (cuando la navegacion termina de calcularse).
+func repath() -> void:
+	if _has_target and use_navigation:
+		_agent.target_position = _target
+
+
+func start_talk(partner: Node3D) -> void:
+	is_talking = true
+	_talk_partner = partner
+	velocity = Vector3.ZERO
+
+
+func end_talk() -> void:
+	is_talking = false
+	_talk_partner = null
+
+
+func _set_target(point: Vector3) -> void:
+	_target = point
+	_has_target = true
+	if use_navigation:
+		_agent.target_position = point
+
+
+func _set_home(value: bool) -> void:
+	if value:
+		_home_spot = global_position
+	is_home = value
+	visible = not value
+	_interactable.enabled = not value
+	set_physics_process(true)
+	collision_layer = 0 if value else 8
+
+
+func _physics_process(delta: float) -> void:
+	refresh_schedule()
+	if is_home:
+		return
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = 0.0
+	if is_talking:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if _talk_partner:
+			_face(_talk_partner.global_position, delta * 8.0)
+		move_and_slide()
+		return
+	var moving := false
+	if _has_target:
+		var next := _next_point()
+		var to := Vector3(next.x - global_position.x, 0.0, next.z - global_position.z)
+		var flat_dist := Vector2(_target.x - global_position.x, _target.z - global_position.z).length()
+		if flat_dist <= ARRIVE_DISTANCE:
+			_arrive()
+		elif to.length() > 0.05:
+			var dir := to.normalized()
+			velocity.x = dir.x * WALK_SPEED
+			velocity.z = dir.z * WALK_SPEED
+			_face(global_position + dir, delta * 6.0)
+			moving = true
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_update_wander(delta)
+	if not moving:
+		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+	move_and_slide()
+	_animate(delta, moving)
+
+
+func _next_point() -> Vector3:
+	if use_navigation and NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0 and not _agent.is_navigation_finished():
+		var p := _agent.get_next_path_position()
+		if p.distance_to(global_position) > 0.01:
+			return p
+	return _target
+
+
+func _arrive() -> void:
+	_has_target = false
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if current_entry.get("activity") == "home":
+		_set_home(true)
+	_wander_wait = _rng.randf_range(1.0, WANDER_PAUSE)
+
+
+func _update_wander(delta: float) -> void:
+	if current_entry.get("activity") != "wander":
+		return
+	_wander_wait -= delta
+	if _wander_wait > 0.0:
+		return
+	var center := anchor_position(current_entry.anchor)
+	var r: float = current_entry.get("radius", 6.0)
+	var a := _rng.randf() * TAU
+	var p := center + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(r * 0.3, r)
+	p.y = IslandData.height_at(p.x, p.z)
+	_set_target(p)
+
+
+func _face(point: Vector3, weight: float) -> void:
+	var to := point - global_position
+	if Vector2(to.x, to.z).length() < 0.01:
+		return
+	var yaw := atan2(-to.x, -to.z)
+	_body.rotation.y = lerp_angle(_body.rotation.y, yaw, clampf(weight, 0.0, 1.0))
+
+
+func can_talk() -> bool:
+	return _interactable.enabled and visible
+
+
+## Hacia donde mira, como angulo (0 = -Z).
+func facing_yaw() -> float:
+	return _body.rotation.y
+
+
+func _animate(delta: float, moving: bool) -> void:
+	if moving:
+		_step += delta * 9.0
+	var bob := absf(sin(_step)) * 0.05 if moving else 0.0
+	_body.position.y = lerpf(_body.position.y, bob, minf(delta * 12.0, 1.0))
