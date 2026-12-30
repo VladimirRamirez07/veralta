@@ -65,7 +65,7 @@ func setup(data: MapData, terrain: IslandTerrain, props: IslandProps, who: Playe
 
 
 func open() -> void:
-	if is_open or map_data == null:
+	if is_open or map_data == null or Game.state().ui_busy:
 		return
 	is_open = true
 	visible = true

@@ -1,0 +1,166 @@
+{
+	"marisol": [
+		{
+			"id": "intro",
+			"if": {"not_flag": "met_marisol"},
+			"lines": [
+				["Marisol", "¡Upe! Usted debe ser la muchacha que llegó en el ferry de Rosa."],
+				["Lía", "Soy Lía Mora. Vengo por Don Elías Varela. Me escribió una carta."],
+				["Marisol", "¿Don Elías? Ay, mi amor... Hace casi un año que nadie lo ve. Salió una mañana con su libreta y no volvió."],
+				["Marisol", "Desde entonces está esa bruma. De día no pasa nada, pero de noche se traga los caminos."]
+			],
+			"choices": [
+				{
+					"text": "¿Dónde vivía Don Elías?",
+					"set_flag": "asked_workshop",
+					"lines": [["Marisol", "En el taller junto a la plaza, el de techo azul. Nadie ha tocado nada desde que se fue."]]
+				},
+				{
+					"text": "¿Qué es esa bruma?",
+					"set_flag": "asked_mist",
+					"lines": [["Marisol", "Nadie sabe. Ulises, el del faro, dice que viene del pico. Yo solo sé que de noche hay que quedarse cerca de los faroles."]]
+				}
+			],
+			"after": [
+				["Marisol", "Aquí en la posada tiene cama y comida caliente. Y si se le acaba el aceite de la linterna, los faroles de la plaza la recargan."]
+			],
+			"set_flag": "met_marisol"
+		},
+		{
+			"id": "night",
+			"if": {"night": true},
+			"lines": [
+				["Marisol", "¿Todavía afuera a estas horas? Con esa bruma, mejor no se aleje de los faroles."]
+			]
+		},
+		{
+			"id": "kiko",
+			"if": {"flag": "kiko_awake", "not_flag": "marisol_saw_kiko"},
+			"lines": [
+				["Marisol", "¡Ave María! ¿Y ese animalito de piedra que la sigue?"],
+				["Lía", "Se llama Kiko. Lo encontré en el mirador del bosque."],
+				["Marisol", "Mi abuela contaba de los guardianes de los antiguos. Yo creía que eran puros cuentos."]
+			],
+			"set_flag": "marisol_saw_kiko"
+		},
+		{
+			"id": "default",
+			"lines": [
+				["Marisol", "Si ocupa algo, aquí estoy. La sopa de la casa siempre está lista."]
+			]
+		}
+	],
+	"beto": [
+		{
+			"id": "intro",
+			"if": {"not_flag": "met_beto"},
+			"lines": [
+				["Beto", "¡Mae! ¿Usted es exploradora de verdad? ¿Con mapa y todo?"],
+				["Lía", "Cartógrafa. Dibujo mapas."],
+				["Beto", "¡Qué chiva! Yo también voy a ser explorador. Ya me sé toda la isla... bueno, casi toda. Bueno, el pueblo."]
+			],
+			"choices": [
+				{
+					"text": "¿Me ayudás a conocer la isla?",
+					"set_flag": "beto_helper",
+					"lines": [["Beto", "¡Claro! En el bosque hay una torre de piedra viejísima. Dicen que de noche se oyen susurros. Yo nunca he ido... pero dicen."]]
+				},
+				{
+					"text": "Por ahora voy sola.",
+					"lines": [["Beto", "Bueno... pero si encuentra un tesoro me avisa, ¿diay?"]]
+				}
+			],
+			"set_flag": "met_beto"
+		},
+		{
+			"id": "kiko",
+			"if": {"flag": "kiko_awake", "not_flag": "beto_saw_kiko"},
+			"lines": [
+				["Beto", "¡¿QUÉ ES ESO?! ¿Es un robot? ¿Muerde?"],
+				["Lía", "Es Kiko. No muerde. Creo."],
+				["Beto", "¡Lo sabía! ¡Le dije a todos que los guardianes eran de verdad!"]
+			],
+			"set_flag": "beto_saw_kiko"
+		},
+		{
+			"id": "default",
+			"lines": [
+				["Beto", "Cuando sea grande voy a tener un mapa más grande que el suyo. Sin ofender."]
+			]
+		}
+	],
+	"rosa": [
+		{
+			"id": "intro",
+			"if": {"not_flag": "met_rosa"},
+			"lines": [
+				["Capitana Rosa", "Usted otra vez. Ya le dije en el viaje: el ferry no sale hasta que se vaya la bruma."],
+				["Lía", "No vengo a irme. Vengo a terminar el mapa de Don Elías."],
+				["Capitana Rosa", "Hmm. El viejo decía lo mismo. Yo no creo en leyendas, pero cinco cajas de carga se me fueron al agua por la costa este. Si las ve, me avisa."]
+			],
+			"set_flag": "met_rosa"
+		},
+		{
+			"id": "default",
+			"lines": [
+				["Capitana Rosa", "El mar está tranquilo. Es la isla la que no."]
+			]
+		}
+	],
+	"ulises": [
+		{
+			"id": "intro",
+			"if": {"not_flag": "met_ulises"},
+			"lines": [
+				["Ulises", "..."],
+				["Lía", "¿Usted es Ulises? Marisol dice que sabe algo de la bruma."],
+				["Ulises", "Sé que no es bruma. Es un recuerdo. La isla está olvidando sus caminos."],
+				["Ulises", "Los antiguos levantaron tres miradores para que la isla no se perdiera. Están apagados."]
+			],
+			"set_flag": "met_ulises"
+		},
+		{
+			"id": "default",
+			"lines": [
+				["Ulises", "Mire el pico de noche. A veces late una luz allá arriba."]
+			]
+		}
+	],
+	"kiko": [
+		{
+			"id": "wake",
+			"if": {"not_flag": "kiko_awake"},
+			"lines": [
+				["Lía", "¿Una estatua? Tiene algo grabado... el mismo símbolo de la libreta de Elías."],
+				["Kiko", "*bip... bip-bip*"],
+				["Lía", "¡Se movió! Hola, pequeño. ¿Te llamás... Kiko? Así dice la piedra."]
+			],
+			"set_flag": "kiko_awake"
+		},
+		{
+			"id": "default",
+			"lines": [
+				["Kiko", "*bip-bip* (Kiko te mira con su ojo brillante)"]
+			]
+		}
+	],
+	"villager_fisher": [
+		{"id": "night", "if": {"night": true}, "lines": [["Pescador", "De noche no salgo. La bruma me cambió el camino a la casa tres veces."]]},
+		{"id": "default", "lines": [["Pescador", "Antes venían barcos todas las semanas. Ahora solo el de Rosa, y casi nunca."]]}
+	],
+	"villager_teacher": [
+		{"id": "default", "lines": [["Maestra Inés", "Los niños dibujan la isla de memoria. Cada uno la dibuja distinta. Qué cosa, ¿verdad?"]]}
+	],
+	"villager_vendor": [
+		{"id": "default", "lines": [["Don Toño", "Tengo café, pan casero y aceite para linterna. Bueno, el aceite se lo regala el farol."]]}
+	],
+	"villager_grandma": [
+		{"id": "default", "lines": [["Doña Carmen", "Cuando yo era chiquita, el faro y los miradores alumbraban toda la noche. Era precioso."]]}
+	],
+	"villager_kid": [
+		{"id": "default", "lines": [["Sofi", "Beto dice que es explorador, pero se pierde yendo a la pulpería."]]}
+	],
+	"villager_farmer": [
+		{"id": "default", "lines": [["Don Ramiro", "Los molinos de los llanos siguen girando solos. Nadie sabe quién los arregla."]]}
+	]
+}

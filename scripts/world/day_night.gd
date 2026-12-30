@@ -118,7 +118,7 @@ func night_factor() -> float:
 func clock_text() -> String:
 	# Minutos totales con un margen minimo para que 7:05 no se lea 7:04 por redondeo.
 	var total := int(floor(time_of_day * 60.0 + 0.001))
-	return "%02d:%02d" % [(total / 60) % 24, total % 60]
+	return "%02d:%02d" % [floori(total / 60.0) % 24, total % 60]
 
 
 func _apply_lighting() -> void:

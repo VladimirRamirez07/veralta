@@ -12,10 +12,14 @@ config_version=5
 
 config/name="Veralta"
 config/description="Juego 3D de exploracion en mundo abierto hecho en Godot 4 (GDScript)."
-config/version="0.4.0"
+config/version="0.5.0"
 run/main_scene="res://scenes/world/island.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.png"
+
+[autoload]
+
+GameState="*res://scripts/autoload/game_state.gd"
 
 [display]
 
@@ -440,6 +444,11 @@ camera_down={
 "script": null
 )]
 }
+
+[navigation]
+
+3d/default_cell_size=0.4
+3d/default_cell_height=0.25
 
 [physics]
 
