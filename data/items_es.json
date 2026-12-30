@@ -1,0 +1,11 @@
+{
+	"elias_page": {"name": "Página del diario de Elías", "description": "Una hoja arrancada de la libreta de Don Elías. Su letra es pequeña y ordenada.", "category": "collectible", "color": "#e9dcc0", "total": 15},
+	"echo": {"name": "Eco de piedra", "description": "Un cristal tibio que zumba bajito. Cada diez mejoran la linterna.", "category": "collectible", "color": "#7fe3e6", "total": 30},
+	"sketch": {"name": "Boceto", "description": "Un dibujo rápido de una vista de la isla, hecho en el cuaderno de Lía.", "category": "collectible", "color": "#c8a77a", "total": 12},
+	"mushroom": {"name": "Hongos de sombra", "description": "Hongos oscuros del Bosque de los Susurros. Marisol los usa en la sopa de su abuela.", "category": "quest", "color": "#8a6a52"},
+	"watercress": {"name": "Berros de cascada", "description": "Berros frescos que solo crecen junto a la poza de las cascadas.", "category": "quest", "color": "#6fae5a"},
+	"mint": {"name": "Hierbabuena del viento", "description": "Hierbabuena silvestre de los Llanos del Viento. Huele a tarde fresca.", "category": "quest", "color": "#9fd49a"},
+	"crate": {"name": "Caja de carga", "description": "Una caja del ferry de Rosa, todavía mojada. Tiene su sello grabado.", "category": "quest", "color": "#a8835a"},
+	"treasure_map": {"name": "Mapa del tesoro de Beto", "description": "Dibujado con crayola. Dice: \"Donde el bosque mira al mar, tres pinos y una piedra\".", "category": "quest", "color": "#e8b04a"},
+	"whistle": {"name": "Silbato de Beto", "description": "Un silbato de madera. Con V, Kiko corre a tu lado aunque esté lejos.", "category": "key", "color": "#d9a066"}
+}

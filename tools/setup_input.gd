@@ -15,6 +15,8 @@ const KEYS := {
 	"open_map": [KEY_M, KEY_TAB],
 	"lantern": [KEY_F],
 	"pause": [KEY_ESCAPE],
+	"journal": [KEY_J],
+	"whistle": [KEY_V],
 }
 
 const JOY_BUTTONS := {
@@ -24,6 +26,8 @@ const JOY_BUTTONS := {
 	"open_map": [JOY_BUTTON_BACK],
 	"lantern": [JOY_BUTTON_Y],
 	"pause": [JOY_BUTTON_START],
+	"journal": [JOY_BUTTON_RIGHT_SHOULDER],
+	"whistle": [JOY_BUTTON_DPAD_UP],
 }
 
 # accion: [eje, direccion]

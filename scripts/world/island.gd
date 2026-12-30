@@ -26,14 +26,25 @@ var map_data: MapData
 @onready var dialogue_box: DialogueBox = %DialogueBox
 @onready var interact_prompt: Label = %InteractPrompt
 
+@onready var collectibles: Collectibles = $Collectibles
+@onready var journal: JournalScreen = %JournalScreen
+@onready var quest_tracker: QuestTracker = %QuestTracker
+@onready var toasts: ToastStack = %ToastStack
+
 ## Con quien esta hablando Lia (una persona o Kiko).
 var talking_to: Node3D
+var inventory: Inventory
+var quests: QuestLog
+var _quest_timer: float = 0.0
+
+## Ecos de piedra necesarios para cada mejora de la linterna.
+const ECHO_UPGRADES := {10: "capacity", 20: "radius", 30: "capacity"}
 @onready var _version_label: Label = %VersionLabel
 
 
 func _ready() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_version_label.text = "Veralta  v%s  -  Fase 5" % version
+	_version_label.text = "Veralta  v%s  -  Fase 6" % version
 	zone_tracker.zone_entered.connect(zone_banner.show_zone)
 	ocean_guard.returned_to_shore.connect(_on_returned_to_shore)
 	var spawn := IslandData.SPAWN
@@ -61,11 +72,100 @@ func _ready() -> void:
 	dialogue_box.started.connect(_on_dialogue_started)
 	dialogue_box.finished.connect(_on_dialogue_finished)
 	Game.state().flag_changed.connect(_on_flag_changed)
+	_setup_progression()
 	_update_night_rules()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_night_rules()
+	# Los objetivos de "llegar a un lugar" se revisan con la posicion de Lia.
+	_quest_timer -= delta
+	if _quest_timer <= 0.0:
+		_quest_timer = 0.5
+		quests.evaluate(player.global_position)
+
+
+func _setup_progression() -> void:
+	inventory = Inventory.new()
+	quests = QuestLog.new()
+	quests.quest_started.connect(func(id: String) -> void: toasts.push("Misión nueva", QuestLog.definitions()[id].title))
+	quests.objective_completed.connect(func(_id: String, obj: Dictionary) -> void: toasts.push("Objetivo cumplido", obj.text, Color(0.6, 0.9, 0.6)))
+	quests.quest_completed.connect(func(id: String) -> void: zone_banner.show_message("Misión completada", QuestLog.definitions()[id].title))
+	inventory.item_added.connect(_on_item_added)
+	inventory.item_added.connect(func(_i: String, _c: int, _t: int) -> void: quest_tracker.refresh())
+	inventory.item_removed.connect(func(_i: String, _c: int, _t: int) -> void: quest_tracker.refresh())
+	quests.setup(inventory, Game.state(), _apply_reward)
+	quest_tracker.setup(quests)
+	journal.setup(quests, inventory, map_data)
+	journal.opened.connect(func() -> void: Game.state().ui_busy = true)
+	journal.closed.connect(func() -> void: Game.state().ui_busy = false)
+	map_screen.opened.connect(func() -> void: Game.state().ui_busy = true)
+	map_screen.closed.connect(func() -> void: Game.state().ui_busy = false)
+	map_screen.quest_targets = quest_targets
+	collectibles.collected.connect(_on_collected)
+
+
+## Puntos del mapa de los objetivos activos que tienen lugar.
+func quest_targets() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for id in quests.active_ids():
+		var where: String = quests.current_objective(id).get("where", "")
+		var p: Variant = where_point(where)
+		if p != null:
+			out.append(p)
+	return out
+
+
+## Traduce el "where" de un objetivo a un punto (x, z) del mundo.
+func where_point(where: String) -> Variant:
+	if where == "":
+		return null
+	if IslandData.LANDMARKS.has(where):
+		return IslandData.LANDMARKS[where]
+	if villagers.anchors.has(where):
+		var a: Vector3 = villagers.anchors[where]
+		return Vector2(a.x, a.z)
+	var zone := IslandData.zone_by_id(where)
+	if not zone.is_empty():
+		return zone.center
+	if collectibles.pickups.has(where):
+		var p: Vector3 = collectibles.spot_of(where)
+		return Vector2(p.x, p.z)
+	return null
+
+
+func _on_collected(p: Pickup) -> void:
+	inventory.add(p.item_id)
+	if p.kind == "vista":
+		# El boceto tambien dibuja en el mapa todo lo que se ve desde ahi.
+		map_data.reveal(p.global_position.x, p.global_position.z, 110.0)
+
+
+func _on_item_added(id: String, count: int, total: int) -> void:
+	var def := Inventory.definition(id)
+	var label: String = def.name
+	if def.has("total"):
+		label += "  %d/%d" % [total, int(def.total)]
+	elif count > 1:
+		label += "  x%d" % count
+	toasts.push("Obtuviste", label, Color(def.get("color", "#ffcc66")))
+	if id == "echo" and ECHO_UPGRADES.has(total):
+		if ECHO_UPGRADES[total] == "capacity":
+			player.lantern.upgrade_capacity(25.0)
+			zone_banner.show_message("La linterna mejoró", "Ahora guarda más aceite")
+		else:
+			player.lantern.upgrade_radius(3.0)
+			zone_banner.show_message("La linterna mejoró", "Su luz llega más lejos")
+
+
+func _apply_reward(_id: String, reward: Dictionary) -> void:
+	if reward.has("oil_capacity"):
+		player.lantern.upgrade_capacity(float(reward.oil_capacity))
+	if reward.get("reveal_coast", false):
+		for k in 180:
+			var a := TAU * k / 180.0
+			var r := IslandData.coast_radius(a) - 15.0
+			map_data.reveal(cos(a) * r, sin(a) * r, 45.0)
 
 
 ## De dia Lia dibuja el mapa normal; de noche solo con la linterna encendida y
@@ -82,6 +182,11 @@ func _update_night_rules() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# El silbato de Beto llama a Kiko.
+	if event.is_action_pressed("whistle") and inventory.has("whistle") and villagers.kiko.is_awake and not Game.state().ui_busy:
+		villagers.kiko.catch_up()
+		toasts.push("Silbato", "Kiko viene corriendo", Color(0.5, 0.95, 0.95))
+		return
 	# Atajo de prueba: T adelanta una hora (solo en compilaciones de desarrollo).
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_T:
 		day_night.set_time(day_night.time_of_day + 1.0)

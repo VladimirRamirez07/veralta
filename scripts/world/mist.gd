@@ -63,7 +63,7 @@ func is_in_mist(point: Vector3) -> bool:
 
 ## La linterna encendida alumbra el punto.
 func lit_by_lantern(point: Vector3) -> bool:
-	return lantern != null and lantern.is_on and lantern.global_position.distance_to(point) < Lantern.LIGHT_RADIUS
+	return lantern != null and lantern.is_on and lantern.global_position.distance_to(point) < lantern.light_radius
 
 
 func shader_material() -> ShaderMaterial:
@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("time_offset", Time.get_ticks_msec() / 1000.0)
 	if lantern and lantern.is_on:
 		_material.set_shader_parameter("lantern_position", lantern.global_position)
-		_material.set_shader_parameter("lantern_radius", Lantern.LIGHT_RADIUS)
+		_material.set_shader_parameter("lantern_radius", lantern.light_radius)
 	else:
 		_material.set_shader_parameter("lantern_radius", 0.0)
 	_volume.visible = night > 0.001

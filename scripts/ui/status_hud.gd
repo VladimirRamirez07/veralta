@@ -43,7 +43,7 @@ func _process(_delta: float) -> void:
 		_clock.text = day_night.clock_text()
 		_icon.queue_redraw()
 	if lantern:
-		var ratio := lantern.oil / Lantern.MAX_OIL
+		var ratio := lantern.oil / lantern.max_oil
 		_oil_bar.value = ratio * 100.0
 		_oil_fill.bg_color = OIL_LOW if ratio < 0.2 else OIL_COLOR
 		_oil_label.text = "Linterna encendida" if lantern.is_on else "Linterna"

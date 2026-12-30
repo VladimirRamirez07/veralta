@@ -41,7 +41,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | 3 | The self-drawing map and markers | Done |
 | 4 | Day and night, mist, lantern and Shadows | Done |
 | 5 | NPCs, dialogue and Kiko | Done |
-| 6 | Quests, journal and inventory | Pending |
+| 6 | Quests, journal and inventory | Done |
 | 7 | Climbing, glider, light puzzles and lookouts | Pending |
 | 8 | Full three-act story | Pending |
 | 9 | Menus, saving, options and languages | Pending |
@@ -69,6 +69,8 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 | Interact | E | X |
 | Map | M or Tab | Back / Select |
 | Lantern | F | Y |
+| Journal | J | RB |
+| Whistle (calls Kiko) | V | D-pad up |
 | Pause | Esc | Start |
 | On the map: place marker | Left click | A (with the stick cursor) |
 | On the map: remove marker | Right click | X |

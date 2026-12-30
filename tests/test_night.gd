@@ -128,7 +128,7 @@ func _test_lantern() -> void:
 	_lantern.oil = 0.0
 	_lantern._process(1.0)
 	_expect(_lantern.oil >= Lantern.REFILL_RATE - 0.01 and _lantern.oil < Lantern.REFILL_RATE + 2.0, "Junto a un farol se recarga (%.1f)" % _lantern.oil)
-	_lantern.oil = Lantern.MAX_OIL
+	_lantern.oil = _lantern.max_oil
 	_lantern.set_on(false)
 
 

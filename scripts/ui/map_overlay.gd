@@ -10,6 +10,7 @@ var screen: MapScreen
 ## (los usan las pruebas).
 var drawn_landmarks: Array[String] = []
 var drawn_zones: Array[String] = []
+var drawn_targets: int = 0
 
 
 func _draw() -> void:
@@ -37,6 +38,16 @@ func _draw() -> void:
 			var at := to_local_point(zone.center) + Vector2(0, -s * 0.03)
 			_label(font, zone.name, at, int(clampf(s * 0.024, 11, 17)))
 			drawn_zones.append(zone.id)
+	# Objetivos de las misiones activas.
+	drawn_targets = 0
+	if screen.quest_targets.is_valid():
+		for t in screen.quest_targets.call():
+			var at := to_local_point(t)
+			var pulse := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.006)
+			draw_arc(at, s * 0.02 * pulse, 0.0, TAU, 24, MapGlyphs.GOLD, 2.5, true)
+			var d := s * 0.01
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)]), MapGlyphs.GOLD)
+			drawn_targets += 1
 	# Marcadores del jugador.
 	for m in screen.map_data.markers:
 		MapGlyphs.marker(self, m.type, to_local_point(m.pos), s * 0.013)

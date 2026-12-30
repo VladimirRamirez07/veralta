@@ -23,6 +23,8 @@ const REQUIRED_ACTIONS: Dictionary = {
 	"open_map": [true, true],
 	"lantern": [true, true],
 	"pause": [true, true],
+	"journal": [true, true],
+	"whistle": [true, true],
 }
 
 var _scene: Node
