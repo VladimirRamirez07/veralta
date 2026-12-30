@@ -42,7 +42,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | 4 | Day and night, mist, lantern and Shadows | Done |
 | 5 | NPCs, dialogue and Kiko | Done |
 | 6 | Quests, journal and inventory | Done |
-| 7 | Climbing, glider, light puzzles and lookouts | Pending |
+| 7 | Swimming, climbing, glider, light puzzles and lookouts | Done |
 | 8 | Full three-act story | Pending |
 | 9 | Menus, saving, options and languages | Pending |
 | 10 | Final art, music and sound | Pending |
@@ -64,7 +64,9 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 |---|---|---|
 | Move | W A S D or arrow keys | Left stick |
 | Camera | Mouse | Right stick |
-| Jump | Space | A |
+| Jump (in water: climb out to the shore) | Space | A |
+| Open or close the glider (in the air) | Space | A |
+| Climb (with gloves) | Walk into a rock with ochre marks | Left stick |
 | Sprint | Shift | Left stick click |
 | Interact | E | X |
 | Map | M or Tab | Back / Select |

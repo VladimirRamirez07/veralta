@@ -240,9 +240,9 @@ func _test_ocean_guard() -> void:
 	_player.teleport(safe, 0.0)
 	await _frames(20)
 	var returns_before := _returns
-	_player.teleport(Vector3(0.0, -4.0, 560.0), 0.0)
+	_player.teleport(Vector3(0.0, -1.0, 596.0), 0.0)
 	await _frames(10)
-	_expect(_returns == returns_before + 1, "La corriente devuelve a Lia cuando se mete al mar")
+	_expect(_returns == returns_before + 1, "La corriente devuelve a Lia cuando nada demasiado lejos")
 	await _frames(30)
 	var p := _player.global_position
 	_expect(p.y > IslandData.SEA_LEVEL + 0.5 and _player.is_on_floor(), "Despues de la corriente Lia queda de pie en tierra (%s)" % str(p))

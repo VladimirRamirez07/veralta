@@ -330,6 +330,73 @@
 			"set_flag": "met_ulises"
 		},
 		{
+			"id": "faro_story",
+			"if": {
+				"flag": "faro_lit"
+			},
+			"lines": [
+				[
+					"Ulises",
+					"Mírela. Doce años la cuidé y nunca la vi tan clara."
+				],
+				[
+					"Ulises",
+					"Los antiguos no construyeron los miradores para mirar. Los construyeron para hablarle al Corazón, allá arriba en el pico."
+				],
+				[
+					"Ulises",
+					"Cuando los tres arden, el Corazón escucha. Elías lo sabía. Por eso subió."
+				]
+			]
+		},
+		{
+			"id": "faro_turnin",
+			"if": {
+				"flag": "q:faro:entregar"
+			},
+			"lines": [
+				[
+					"Ulises",
+					"Los tres. Bronce de los antiguos, sin una gota de óxido."
+				],
+				[
+					"Lía",
+					"¿Cómo sabía dónde estaban?"
+				],
+				[
+					"Ulises",
+					"No lo sabía. Sabía que usted los iba a encontrar. Venga esta noche y mire hacia el faro."
+				]
+			],
+			"set_flag": "quest_faro_done"
+		},
+		{
+			"id": "faro_offer",
+			"if": {
+				"flag": "met_ulises",
+				"not_flag": "quest_faro_start"
+			},
+			"lines": [
+				[
+					"Ulises",
+					"El faro lleva un año apagado. Desde que llegó la bruma."
+				],
+				[
+					"Ulises",
+					"El mecanismo necesita tres engranajes. Los antiguos dejaron piezas así en sus ruinas: en los llanos, en el bosque y en un islote frente a esta costa."
+				],
+				[
+					"Lía",
+					"Si los encuentro, ¿me cuenta lo que sabe de la bruma?"
+				],
+				[
+					"Ulises",
+					"Si los encuentra, no le va a hacer falta que se lo cuente."
+				]
+			],
+			"set_flag": "quest_faro_start"
+		},
+		{
 			"id": "default",
 			"lines": [
 				[

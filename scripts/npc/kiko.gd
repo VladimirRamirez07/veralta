@@ -21,6 +21,8 @@ var map_data: MapData
 var is_awake: bool = false
 ## Id del lugar que Kiko esta senalando, o vacio.
 var pointing_at: String = ""
+## Donde Lia le pidio que se quede (una placa de un mirador), o null.
+var hold_point: Variant = null
 
 var _body: Node3D
 var _eye_material: StandardMaterial3D
@@ -59,6 +61,7 @@ func wake() -> void:
 
 ## Aparece de un salto junto a Lia (detras y a su izquierda).
 func catch_up() -> void:
+	hold_point = null
 	if player == null:
 		return
 	var yaw := player.model.rotation.y
@@ -68,6 +71,20 @@ func catch_up() -> void:
 	p.y = maxf(IslandData.height_at(p.x, p.z), player.global_position.y) + 0.3
 	global_position = p
 	velocity = Vector3.ZERO
+
+
+## Lia le pide que se quede quieto en un punto (por ejemplo, una placa).
+func hold_at(point: Vector3) -> void:
+	hold_point = point
+	# Si queda lejos o en otra altura, llega de un salto.
+	if global_position.distance_to(point) > 5.0:
+		global_position = point + Vector3.UP * 0.3
+		velocity = Vector3.ZERO
+
+
+## Vuelve a seguir a Lia.
+func release() -> void:
+	hold_point = null
 
 
 func _apply_state() -> void:
@@ -84,6 +101,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
+		return
+	if hold_point != null:
+		_physics_hold(delta)
 		return
 	var to := player.global_position - global_position
 	to.y = 0.0
@@ -114,6 +134,33 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_animate(delta, moving)
 	_update_hint()
+
+
+func _physics_hold(delta: float) -> void:
+	var target: Vector3 = hold_point
+	var to := target - global_position
+	to.y = 0.0
+	var dist := to.length()
+	var moving := dist > 0.3
+	if moving:
+		var dir := to / dist
+		velocity.x = dir.x * WALK_SPEED
+		velocity.z = dir.z * WALK_SPEED
+		if is_on_floor() and is_on_wall():
+			velocity.y = 6.5
+		_stuck_time = _stuck_time + delta if get_real_velocity().length() < 0.5 else 0.0
+		if _stuck_time > 1.5:
+			_stuck_time = 0.0
+			global_position = target + Vector3.UP * 0.3
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+	if player:
+		var look := player.global_position - global_position
+		_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-look.x, -look.z), minf(delta * 6.0, 1.0))
+	move_and_slide()
+	_animate(delta, moving)
+	_hint.visible = false
 
 
 ## Busca un lugar de los antiguos cercano que no este dibujado en el mapa.

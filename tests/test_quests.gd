@@ -164,11 +164,14 @@ func _test_logic() -> void:
 
 func _test_pickup_placement() -> void:
 	var col: Collectibles = _world.collectibles
-	var total := 15 + 30 + 12 + 3 + 5 + 1
+	var total := 15 + 30 + 12 + 3 + 5 + 1 + 3
 	_expect(col.pickups.size() == total, "Estan todos los objetos en la isla (%d de %d)" % [col.pickups.size(), total])
 	var bad := 0
 	for id in col.pickups:
 		var p: Vector3 = col.pickups[id].global_position
+		if id in ["gear_llanos", "gear_islet"]:
+			# Estos dos van arriba de una roca escalable.
+			continue
 		if p.y < IslandData.SEA_LEVEL + 0.5 or absf(p.y - IslandData.height_at(p.x, p.z)) > 1.5:
 			bad += 1
 	_expect(bad == 0, "Cada objeto esta sobre tierra firme (%d mal)" % bad)

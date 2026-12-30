@@ -27,6 +27,8 @@ var map_data: MapData
 @onready var interact_prompt: Label = %InteractPrompt
 
 @onready var collectibles: Collectibles = $Collectibles
+@onready var climb_rocks: ClimbRocks = $ClimbRocks
+@onready var lookouts: Lookouts = $Lookouts
 @onready var journal: JournalScreen = %JournalScreen
 @onready var quest_tracker: QuestTracker = %QuestTracker
 @onready var toasts: ToastStack = %ToastStack
@@ -44,7 +46,7 @@ const ECHO_UPGRADES := {10: "capacity", 20: "radius", 30: "capacity"}
 
 func _ready() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_version_label.text = "Veralta  v%s  -  Fase 6" % version
+	_version_label.text = "Veralta  v%s  -  Fase 7" % version
 	zone_tracker.zone_entered.connect(zone_banner.show_zone)
 	ocean_guard.returned_to_shore.connect(_on_returned_to_shore)
 	var spawn := IslandData.SPAWN
@@ -60,6 +62,7 @@ func _ready() -> void:
 	status_hud.day_night = day_night
 	status_hud.lantern = player.lantern
 	status_hud.spawner = shadow_spawner
+	status_hud.player = player
 	day_night.night_started.connect(_on_night_started)
 	day_night.day_started.connect(_on_day_started)
 	player.lantern.ran_out.connect(func() -> void: zone_banner.show_message("La linterna se quedó sin aceite", "Recárgala en un farol"))
@@ -73,6 +76,13 @@ func _ready() -> void:
 	dialogue_box.finished.connect(_on_dialogue_finished)
 	Game.state().flag_changed.connect(_on_flag_changed)
 	_setup_progression()
+	lookouts.setup(villagers.kiko)
+	lookouts.lit.connect(_on_lookout_lit)
+	for id in lookouts.puzzles:
+		if lookouts.puzzle(id).is_solved:
+			_clear_lookout_zone(id)
+	_sync_tools()
+	props.set_lighthouse_lit(Game.state().has_flag("faro_lit"), day_night.is_night())
 	_update_night_rules()
 
 
@@ -109,8 +119,23 @@ func _setup_progression() -> void:
 func quest_targets() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for id in quests.active_ids():
-		var where: String = quests.current_objective(id).get("where", "")
-		var p: Variant = where_point(where)
+		var obj := quests.current_objective(id)
+		# Varios lugares a la vez: los miradores que faltan encender.
+		var flags: Array = obj.get("flags", [])
+		var each: Array = obj.get("where_each", [])
+		for k in each.size():
+			if k < flags.size() and Game.state().has_flag(flags[k]):
+				continue
+			var q: Variant = where_point(each[k])
+			if q != null:
+				out.append(q)
+		# Objetos de mision que quedan por recoger.
+		if obj.get("show_pickups", false):
+			for pid in collectibles.pickups:
+				var pk: Pickup = collectibles.pickups[pid]
+				if pk.item_id == obj.get("item", ""):
+					out.append(Vector2(pk.global_position.x, pk.global_position.z))
+		var p: Variant = where_point(obj.get("where", ""))
 		if p != null:
 			out.append(p)
 	return out
@@ -149,6 +174,8 @@ func _on_item_added(id: String, count: int, total: int) -> void:
 	elif count > 1:
 		label += "  x%d" % count
 	toasts.push("Obtuviste", label, Color(def.get("color", "#ffcc66")))
+	if id in ["gloves", "glider"]:
+		_sync_tools()
 	if id == "echo" and ECHO_UPGRADES.has(total):
 		if ECHO_UPGRADES[total] == "capacity":
 			player.lantern.upgrade_capacity(25.0)
@@ -166,6 +193,39 @@ func _apply_reward(_id: String, reward: Dictionary) -> void:
 			var a := TAU * k / 180.0
 			var r := IslandData.coast_radius(a) - 15.0
 			map_data.reveal(cos(a) * r, sin(a) * r, 45.0)
+
+
+## Las herramientas de los miradores cambian lo que Lia puede hacer.
+func _sync_tools() -> void:
+	player.can_climb = inventory.has("gloves")
+	player.can_glide = inventory.has("glider")
+
+
+const TOOL_MESSAGES := {
+	"gloves": ["Guantes de escalada", "Ya puedes subir las rocas con marcas ocres"],
+	"glider": ["Velero plegable", "En el aire, presiona Espacio para planear"],
+	"lens": ["Lente de Elías", "Muestra lo que la isla esconde"],
+}
+
+
+func _on_lookout_lit(id: String) -> void:
+	_clear_lookout_zone(id)
+	var tool: String = LookoutData.LOOKOUTS[id].tool
+	if not inventory.has(tool):
+		inventory.add(tool)
+	var msg: Array = TOOL_MESSAGES[tool]
+	zone_banner.show_message("%s encendido" % LookoutData.LOOKOUTS[id].name, "Obtuviste: %s. %s" % msg)
+	quests.evaluate(player.global_position)
+
+
+## La bruma de la zona se retira para siempre y la zona queda en el mapa.
+func _clear_lookout_zone(id: String) -> void:
+	var zone := IslandData.zone_by_id(LookoutData.LOOKOUTS[id].zone)
+	var radius: float = zone.get("radius", 120.0)
+	mist.clear_area(zone.center, radius)
+	map_data.reveal(zone.center.x, zone.center.y, radius * 0.8)
+	var c := LookoutData.center(id)
+	map_data.reveal(c.x, c.y, 60.0)
 
 
 ## De dia Lia dibuja el mapa normal; de noche solo con la linterna encendida y
@@ -230,15 +290,19 @@ func _on_dialogue_finished() -> void:
 func _on_flag_changed(flag: String, _value: Variant) -> void:
 	if flag == "kiko_awake" and Game.state().has_flag("kiko_awake"):
 		villagers.kiko.wake()
+	if flag == "faro_lit":
+		props.set_lighthouse_lit(Game.state().has_flag("faro_lit"), day_night.is_night())
 
 
 func _on_night_started() -> void:
 	props.set_lamps_lit(true)
+	props.set_lighthouse_lit(props.lighthouse_lit, true)
 	zone_banner.show_message("Cae la noche", "La bruma cubre lo que no está en tu mapa")
 
 
 func _on_day_started() -> void:
 	props.set_lamps_lit(false)
+	props.set_lighthouse_lit(props.lighthouse_lit, false)
 	shadow_spawner.clear_all()
 	zone_banner.show_message("Amanece", "La bruma se retira")
 

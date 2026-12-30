@@ -52,7 +52,7 @@ func _on_interacted(_by: Player) -> void:
 
 func _process(delta: float) -> void:
 	refresh_prompt()
-	if kind in ["page", "echo"]:
+	if kind in ["page", "echo", "gear"]:
 		_spin += delta * 1.6
 		_visual.rotation.y = _spin
 		_visual.position.y = 0.15 + sin(_spin * 1.3) * 0.08
@@ -92,6 +92,18 @@ func _build_visual() -> void:
 		"treasure":
 			var stone := _mat(Color(0.55, 0.54, 0.5), 0.0)
 			_add(_box(Vector3(0.9, 0.5, 0.7)), stone, Vector3(0, 0.2, 0), Vector3(0.1, 0.6, 0.05))
+		"gear":
+			var bronze := _mat(Color(0.79, 0.62, 0.3), 0.25)
+			var ring := CylinderMesh.new()
+			ring.top_radius = 0.28
+			ring.bottom_radius = 0.28
+			ring.height = 0.08
+			ring.radial_segments = 10
+			ring.rings = 1
+			_add(ring, bronze, Vector3(0, 0.7, 0), Vector3(PI / 2.0, 0, 0))
+			for k in 8:
+				var a := TAU * k / 8.0
+				_add(_box(Vector3(0.1, 0.1, 0.08)), bronze, Vector3(cos(a) * 0.32, 0.7 + sin(a) * 0.32, 0), Vector3(0, 0, a))
 		"vista":
 			var stone2 := _mat(Color(0.6, 0.58, 0.54), 0.0)
 			for k in 3:
