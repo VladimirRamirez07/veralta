@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/world/ocean_guard.gd" id="5_ocean"]
 [ext_resource type="Script" path="res://scripts/ui/zone_banner.gd" id="6_banner"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_player"]
+[ext_resource type="Script" path="res://scripts/map/map_explorer.gd" id="8_explorer"]
+[ext_resource type="Script" path="res://scripts/ui/map_screen.gd" id="9_map_screen"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.33, 0.53, 0.78, 1)
@@ -89,6 +91,10 @@ target_path = NodePath("../Player")
 script = ExtResource("5_ocean")
 player_path = NodePath("../Player")
 
+[node name="MapExplorer" type="Node" parent="."]
+script = ExtResource("8_explorer")
+target_path = NodePath("../Player")
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="VersionLabel" type="Label" parent="HUD"]
@@ -114,7 +120,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 15
-text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    Rueda: zoom    Esc: soltar el ratón"
+text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    Rueda: zoom    M: mapa    Esc: soltar el ratón"
 
 [node name="ZoneBanner" type="Control" parent="HUD"]
 unique_name_in_owner = true
@@ -163,3 +169,16 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 17
 text = "El pueblo pesquero"
 horizontal_alignment = 1
+
+[node name="MapLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="MapScreen" type="Control" parent="MapLayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_map_screen")

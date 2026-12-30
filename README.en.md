@@ -38,7 +38,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | 0 | Project base, CI and controls | Done |
 | 1 | Third-person character and camera | Done |
 | 2 | Island terrain and its 6 zones | Done |
-| 3 | The self-drawing map and markers | Pending |
+| 3 | The self-drawing map and markers | Done |
 | 4 | Day and night, mist, lantern and Shadows | Pending |
 | 5 | NPCs, dialogue and Kiko | Pending |
 | 6 | Quests, journal and inventory | Pending |
@@ -70,6 +70,9 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 | Map | M or Tab | Back / Select |
 | Lantern | F | Y |
 | Pause | Esc | Start |
+| On the map: place marker | Left click | A (with the stick cursor) |
+| On the map: remove marker | Right click | X |
+| On the map: marker type | 1 to 4 | Y |
 
 Controls are defined in [`tools/setup_input.gd`](tools/setup_input.gd), which writes them into `project.godot`.
 

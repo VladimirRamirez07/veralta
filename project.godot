@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Veralta"
 config/description="Juego 3D de exploracion en mundo abierto hecho en Godot 4 (GDScript)."
-config/version="0.2.0"
+config/version="0.3.0"
 run/main_scene="res://scenes/world/island.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.png"
