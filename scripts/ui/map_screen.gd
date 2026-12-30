@@ -69,6 +69,8 @@ func open() -> void:
 		return
 	is_open = true
 	visible = true
+	gamepad_cursor_active = false
+	cursor_uv = Vector2(0.5, 0.5)
 	_resize_sheet()
 	_refresh()
 	_previous_mouse_mode = Input.mouse_mode
@@ -121,8 +123,10 @@ func _process(delta: float) -> void:
 		return
 	if _mask_dirty:
 		_update_mask()
-	var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if stick.length() > 0.2:
+	# El cursor solo lo mueve el stick del mando: WASD comparte las mismas
+	# acciones, asi que se leen los ejes del mando directamente.
+	var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	if stick.length() > 0.25:
 		gamepad_cursor_active = true
 		cursor_uv = (cursor_uv + stick * CURSOR_SPEED * delta).clamp(Vector2.ZERO, Vector2.ONE)
 	_overlay.queue_redraw()
