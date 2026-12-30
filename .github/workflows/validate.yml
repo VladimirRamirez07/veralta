@@ -1,0 +1,52 @@
+name: Validar proyecto
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Godot headless (importacion, ejecucion y pruebas)
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Descargar Godot ${{ env.GODOT_VERSION }} (headless)
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --version
+
+      - name: Importar proyecto
+        run: |
+          "$RUNNER_TEMP/godot" --headless --path . --import 2>&1 | tee import.log
+
+      - name: Ejecutar escena principal
+        run: |
+          timeout 120 "$RUNNER_TEMP/godot" --headless --path . --quit-after 180 2>&1 | tee run.log
+
+      - name: Verificar que no haya errores
+        run: |
+          if grep -E "ERROR|Parse Error" import.log run.log; then
+            echo "Se encontraron errores en la importacion o la ejecucion."
+            exit 1
+          fi
+          echo "Sin errores."
+
+      - name: Pruebas de jugabilidad
+        run: |
+          status=0
+          for test in tests/test_*.gd; do
+            echo "=== $test ==="
+            if ! timeout 120 "$RUNNER_TEMP/godot" --headless --path . --script "res://$test"; then
+              status=1
+            fi
+          done
+          exit $status

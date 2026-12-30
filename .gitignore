@@ -1,0 +1,21 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Imported assets cache
+.import/
+
+# Export configs with machine-specific paths
+export.cfg
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# Build output
+build/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
