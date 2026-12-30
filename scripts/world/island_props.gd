@@ -110,8 +110,8 @@ func _scatter_trees_and_rocks() -> void:
 			var chance: float = density[1] * pow(step / density[0], 2.0)
 			if roll < chance and _can_place(px, pz, TREE_MAX_SLOPE):
 				var ground := IslandData.ground_point(px, pz)
-				var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.35))
-				var t := Transform3D(basis, ground)
+				var tree_basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.35))
+				var t := Transform3D(tree_basis, ground)
 				if zone_id == "puerto_niebla" or zone_id == "costa":
 					round_points.append(t)
 				else:
@@ -280,20 +280,20 @@ func _material(color: Color, emission: float = 0.0) -> StandardMaterial3D:
 # --- piezas con colision ---------------------------------------------------------
 
 ## Agrega una pieza solida: mesh primitivo + colision de la misma forma.
-func _solid(parent: Node3D, mesh: PrimitiveMesh, color: Color, transform: Transform3D, collide: bool = true) -> MeshInstance3D:
+func _solid(parent: Node3D, mesh: PrimitiveMesh, color: Color, xform: Transform3D, collide: bool = true) -> MeshInstance3D:
 	mesh.material = _material(color)
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	if collide:
 		var body := StaticBody3D.new()
-		body.transform = transform
+		body.transform = xform
 		parent.add_child(body)
 		body.add_child(instance)
 		var collision := CollisionShape3D.new()
 		collision.shape = mesh.create_convex_shape(true, true)
 		body.add_child(collision)
 	else:
-		instance.transform = transform
+		instance.transform = xform
 		parent.add_child(instance)
 	return instance
 
@@ -349,10 +349,10 @@ func _build_village() -> void:
 		var is_inn := k == 0
 		var size := Vector3(10, 6, 8) if is_inn else Vector3(6, 4.2, 6.5)
 		# La cara +Z de la casa (la puerta) mira hacia el centro de la plaza.
-		var basis := Basis(Vector3.UP, atan2(-local.x, -local.z))
+		var house_basis := Basis(Vector3.UP, atan2(-local.x, -local.z))
 		var house := Node3D.new()
 		house.name = "Posada" if is_inn else "Casa%d" % k
-		house.transform = Transform3D(basis, Vector3(local.x, ground_y, local.z))
+		house.transform = Transform3D(house_basis, Vector3(local.x, ground_y, local.z))
 		plaza.add_child(house)
 		var wall_color: Color = HOUSE_COLORS[k % HOUSE_COLORS.size()]
 		_solid(house, _box(size), wall_color, Transform3D(Basis(), Vector3(0, size.y / 2.0, 0)))
@@ -418,9 +418,9 @@ func _build_windmill(id: String) -> void:
 
 func _build_wreck(id: String, yaw: float) -> void:
 	var root := _landmark_root(id)
-	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, 0.35)
-	_solid(root, _box(Vector3(4.5, 2.6, 13)), PALETTE.wood_dark, Transform3D(basis, Vector3(0, 0.6, 0)))
-	_solid(root, _cylinder(0.25, 0.2, 9.0, 6), PALETTE.wood, Transform3D(basis * Basis(Vector3.RIGHT, 0.2), basis * Vector3(0, 5.5, 1.5)), false)
+	var hull := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, 0.35)
+	_solid(root, _box(Vector3(4.5, 2.6, 13)), PALETTE.wood_dark, Transform3D(hull, Vector3(0, 0.6, 0)))
+	_solid(root, _cylinder(0.25, 0.2, 9.0, 6), PALETTE.wood, Transform3D(hull * Basis(Vector3.RIGHT, 0.2), hull * Vector3(0, 5.5, 1.5)), false)
 
 
 func _build_heart() -> void:
