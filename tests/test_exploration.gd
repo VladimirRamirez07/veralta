@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_gs.reset()
 	_test_puzzle_data()
 	_world = load(ISLAND).instantiate()
+	_world.cinematics_enabled = false
 	root.add_child(_world)
 	current_scene = _world
 	_run()
@@ -311,6 +312,7 @@ func _test_lookouts() -> void:
 	_player.can_climb = false
 	_player.can_glide = false
 	_gs.set_flag("met_marisol")
+	_gs.set_flag("taller_visited")
 	_gs.set_flag("met_ulises")
 	_gs.set_flag("kiko_awake")
 	var lb: Vector2 = IslandData.LANDMARKS.lookout_bosque

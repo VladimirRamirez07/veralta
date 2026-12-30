@@ -35,6 +35,9 @@ func find_best() -> Interactable:
 		if it == null or not it.enabled or not it.is_visible_in_tree():
 			continue
 		var to := it.global_position - origin
+		# Algo muy arriba o muy abajo (otro piso, un interior) no cuenta.
+		if absf(to.y) > 3.5:
+			continue
 		to.y = 0.0
 		var d := to.length()
 		var score := d - it.priority * 2.0

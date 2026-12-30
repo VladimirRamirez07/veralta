@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _player == null:
+	if _player == null or _player.in_interior:
 		return
 	var p := _player.global_position
 	if _player.is_on_floor() and p.y > IslandData.SEA_LEVEL + 0.4:

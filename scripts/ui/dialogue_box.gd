@@ -149,6 +149,12 @@ func _finish_typing() -> void:
 	_hint.visible = true
 
 
+## Termina la conversacion de golpe (al saltar una cinematica).
+func force_end() -> void:
+	if is_active:
+		_end()
+
+
 func _end() -> void:
 	if _convo.has("set_flag"):
 		Game.state().set_flag(_convo.set_flag)

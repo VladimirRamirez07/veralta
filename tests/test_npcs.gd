@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_gs.reset()
 	_test_dialogue_data()
 	_world = load(ISLAND).instantiate()
+	_world.cinematics_enabled = false
 	root.add_child(_world)
 	current_scene = _world
 	_run()
@@ -125,7 +126,7 @@ func _test_roster() -> void:
 func _test_schedules() -> void:
 	var marisol := _villagers.npc("marisol")
 	_expect(not marisol.is_home and marisol.visible, "De dia Marisol esta afuera")
-	_expect(marisol.global_position.distance_to(_villagers.anchors.posada_door) < 1.5, "De dia Marisol esta en la puerta de la posada")
+	_expect(marisol.global_position.distance_to(_villagers.anchors.posada_porch) < 1.5, "De dia Marisol atiende junto a la puerta de la posada")
 	var rosa := _villagers.npc("rosa")
 	_expect(rosa.global_position.distance_to(_villagers.anchors.dock_end) < 1.5, "Rosa esta al final del muelle")
 	# De noche se meten a su casa.

@@ -14,6 +14,13 @@
 				"where": "posada_door"
 			},
 			{
+				"id": "taller",
+				"text": "Entra al taller de Elías y lee su libreta",
+				"type": "flag",
+				"flag": "taller_visited",
+				"where": "casa_1_door"
+			},
+			{
 				"id": "ulises",
 				"text": "Busca a Ulises en el faro de la costa este",
 				"type": "flag",
@@ -208,6 +215,32 @@
 				"faro_gear": 3
 			},
 			"flag": "faro_lit"
+		}
+	},
+	"corazon": {
+		"title": "El Corazón",
+		"giver": "Diario de Elías",
+		"kind": "main",
+		"description": "Con los tres miradores encendidos, la bruma que cerraba el Pico Veralta se apartó. Lo que sea que Elías buscaba está allá arriba.",
+		"start_flag": "act2_done",
+		"objectives": [
+			{
+				"id": "subir",
+				"text": "Sube al Corazón, en la cima del Pico Veralta",
+				"type": "flag",
+				"flag": "elias_found",
+				"where": "heart"
+			},
+			{
+				"id": "mapa",
+				"text": "Muéstrale tu mapa al Corazón",
+				"type": "flag",
+				"flag": "map_shown",
+				"where": "heart"
+			}
+		],
+		"reward": {
+			"flag": "act3_done"
 		}
 	}
 }

@@ -29,6 +29,13 @@ var map_data: MapData
 @onready var collectibles: Collectibles = $Collectibles
 @onready var climb_rocks: ClimbRocks = $ClimbRocks
 @onready var lookouts: Lookouts = $Lookouts
+@onready var interiors: Interiors = $Interiors
+@onready var story: Story = $Story
+@onready var cutscenes: CutscenePlayer = $Cutscenes
+@onready var cinema: CinemaOverlay = %CinemaOverlay
+
+## Las pruebas lo apagan antes de agregar la escena: sin cinematicas.
+@export var cinematics_enabled: bool = true
 @onready var journal: JournalScreen = %JournalScreen
 @onready var quest_tracker: QuestTracker = %QuestTracker
 @onready var toasts: ToastStack = %ToastStack
@@ -46,7 +53,7 @@ const ECHO_UPGRADES := {10: "capacity", 20: "radius", 30: "capacity"}
 
 func _ready() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_version_label.text = "Veralta  v%s  -  Fase 7" % version
+	_version_label.text = "Veralta  v%s  -  Fase 8" % version
 	zone_tracker.zone_entered.connect(zone_banner.show_zone)
 	ocean_guard.returned_to_shore.connect(_on_returned_to_shore)
 	var spawn := IslandData.SPAWN
@@ -83,7 +90,19 @@ func _ready() -> void:
 			_clear_lookout_zone(id)
 	_sync_tools()
 	props.set_lighthouse_lit(Game.state().has_flag("faro_lit"), day_night.is_night())
+	cutscenes.setup(player, dialogue_box, cinema)
+	# Durante las cinematicas solo se ven el dialogo y las franjas.
+	cutscenes.started.connect(func(_id: String) -> void: _set_hud_for_cutscene(true))
+	cutscenes.finished.connect(func(_id: String) -> void: _set_hud_for_cutscene(false))
+	interiors.setup(player, cinema, villagers.kiko, villagers.anchors, props.landmark_nodes.lighthouse)
+	interiors.entered.connect(func(id: String) -> void: zone_banner.show_message(Interiors.ROOMS[id].name))
+	story.setup(self, cutscenes, interiors, cinematics_enabled)
+	lookouts.lit.connect(story.lookout_lit)
 	_update_night_rules()
+	if cinematics_enabled:
+		story.intro.call_deferred()
+	else:
+		Game.state().set_flag("intro_seen")
 
 
 func _process(delta: float) -> void:
@@ -274,12 +293,34 @@ func _on_talk_requested(who: Node3D) -> void:
 
 
 func _on_dialogue_started() -> void:
+	if cutscenes.is_playing:
+		return
 	player.input_enabled = false
 	player.lantern.input_enabled = false
 	interact_prompt.visible = false
 
 
+var _hud_visibility: Dictionary = {}
+
+
+func _set_hud_for_cutscene(on: bool) -> void:
+	for child in $HUD.get_children():
+		if child == dialogue_box:
+			continue
+		var item := child as CanvasItem
+		if on:
+			_hud_visibility[item] = item.visible
+			item.visible = false
+		else:
+			item.visible = _hud_visibility.get(item, true)
+	if not on:
+		interact_prompt.visible = interactor.focused != null
+		quest_tracker.refresh()
+
+
 func _on_dialogue_finished() -> void:
+	if cutscenes.is_playing:
+		return
 	player.input_enabled = true
 	player.lantern.input_enabled = true
 	if talking_to is Npc:
