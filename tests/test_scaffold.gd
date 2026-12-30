@@ -89,8 +89,9 @@ func _check_running_scene() -> void:
 	if label:
 		var version := str(ProjectSettings.get_setting("application/config/version"))
 		_expect(label.text.contains(version), "La etiqueta muestra la version %s" % version)
-	var pivot: Node3D = _scene.get_node_or_null("CameraPivot")
-	_expect(pivot != null and absf(pivot.rotation.y) > 0.01, "La camara de prueba se mueve")
+	_expect(_scene.get_node_or_null("Player") is Player, "La escena principal tiene a Lia")
+	var camera := _scene.get_viewport().get_camera_3d()
+	_expect(camera != null, "Hay una camara activa")
 
 
 func _expect(condition: bool, message: String) -> void:

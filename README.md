@@ -36,7 +36,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Base del proyecto, CI y controles | Hecha |
-| 1 | Personaje en tercera persona y cámara | Pendiente |
+| 1 | Personaje en tercera persona y cámara | Hecha |
 | 2 | Terreno de la isla y sus 6 zonas | Pendiente |
 | 3 | El mapa que se dibuja y los marcadores | Pendiente |
 | 4 | Día y noche, bruma, linterna y Sombras | Pendiente |
@@ -78,7 +78,7 @@ Los controles se definen en [`tools/setup_input.gd`](tools/setup_input.gd), que 
 Cada PR y cada push a `main` corre [`validate.yml`](.github/workflows/validate.yml): importa el proyecto en Godot sin pantalla, lo ejecuta, falla si aparece cualquier error y corre todas las pruebas de `tests/`.
 
 ```bash
-godot --headless --path . --script res://tests/test_scaffold.gd
+godot --headless --path . --script res://tests/test_player.gd
 ```
 
 ## Estructura

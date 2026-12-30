@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/player_model.gd" id="2_model"]
+[ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="3_rig"]
+
+[sub_resource type="CapsuleShape3D" id="shape_body"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="mat_jacket"]
+albedo_color = Color(0.83, 0.56, 0.27, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_pants"]
+albedo_color = Color(0.22, 0.27, 0.34, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_skin"]
+albedo_color = Color(0.87, 0.68, 0.53, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_hair"]
+albedo_color = Color(0.25, 0.16, 0.11, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_scarf"]
+albedo_color = Color(0.72, 0.24, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_leather"]
+albedo_color = Color(0.45, 0.31, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_eye"]
+albedo_color = Color(0.1, 0.09, 0.09, 1)
+roughness = 1.0
+
+[sub_resource type="CapsuleMesh" id="mesh_leg"]
+material = SubResource("mat_pants")
+radius = 0.1
+height = 0.8
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CapsuleMesh" id="mesh_torso"]
+material = SubResource("mat_jacket")
+radius = 0.24
+height = 0.8
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CapsuleMesh" id="mesh_arm"]
+material = SubResource("mat_jacket")
+radius = 0.075
+height = 0.62
+radial_segments = 6
+rings = 2
+
+[sub_resource type="TorusMesh" id="mesh_scarf"]
+material = SubResource("mat_scarf")
+inner_radius = 0.1
+outer_radius = 0.2
+rings = 10
+ring_segments = 5
+
+[sub_resource type="SphereMesh" id="mesh_head"]
+material = SubResource("mat_skin")
+radius = 0.19
+height = 0.38
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="mesh_hair"]
+material = SubResource("mat_hair")
+radius = 0.205
+height = 0.41
+radial_segments = 10
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="SphereMesh" id="mesh_ponytail"]
+material = SubResource("mat_hair")
+radius = 0.09
+height = 0.22
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="mesh_eye"]
+material = SubResource("mat_eye")
+radius = 0.025
+height = 0.05
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxMesh" id="mesh_backpack"]
+material = SubResource("mat_leather")
+size = Vector3(0.34, 0.42, 0.18)
+
+[sub_resource type="CylinderMesh" id="mesh_tube"]
+material = SubResource("mat_leather")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereShape3D" id="shape_arm_probe"]
+radius = 0.25
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("shape_body")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2_model")
+
+[node name="Body" type="Node3D" parent="Model"]
+
+[node name="LegLeft" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.4, 0)
+mesh = SubResource("mesh_leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.4, 0)
+mesh = SubResource("mesh_leg")
+
+[node name="Torso" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("mesh_torso")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0, 0, 1, -0.31, 1.05, 0)
+mesh = SubResource("mesh_arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 0, 0, 1, 0.31, 1.05, 0)
+mesh = SubResource("mesh_arm")
+
+[node name="Scarf" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+mesh = SubResource("mesh_scarf")
+
+[node name="Head" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("mesh_head")
+
+[node name="Hair" type="MeshInstance3D" parent="Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.02)
+mesh = SubResource("mesh_hair")
+
+[node name="Ponytail" type="MeshInstance3D" parent="Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.2)
+mesh = SubResource("mesh_ponytail")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.01, -0.175)
+mesh = SubResource("mesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.01, -0.175)
+mesh = SubResource("mesh_eye")
+
+[node name="Backpack" type="MeshInstance3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.27)
+mesh = SubResource("mesh_backpack")
+
+[node name="MapTube" type="MeshInstance3D" parent="Model/Body/Backpack"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.26, 0.02)
+mesh = SubResource("mesh_tube")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("3_rig")
+
+[node name="Yaw" type="Node3D" parent="CameraRig"]
+
+[node name="Pitch" type="Node3D" parent="CameraRig/Yaw"]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig/Yaw/Pitch"]
+collision_mask = 1
+shape = SubResource("shape_arm_probe")
+spring_length = 5.0
+margin = 0.1
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/Yaw/Pitch/SpringArm3D"]
+current = true
+fov = 70.0
+far = 600.0

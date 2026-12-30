@@ -36,7 +36,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Project base, CI and controls | Done |
-| 1 | Third-person character and camera | Pending |
+| 1 | Third-person character and camera | Done |
 | 2 | Island terrain and its 6 zones | Pending |
 | 3 | The self-drawing map and markers | Pending |
 | 4 | Day and night, mist, lantern and Shadows | Pending |
@@ -78,7 +78,7 @@ Controls are defined in [`tools/setup_input.gd`](tools/setup_input.gd), which wr
 Every PR and every push to `main` runs [`validate.yml`](.github/workflows/validate.yml): it imports the project in headless Godot, runs it, fails on any error and runs every test in `tests/`.
 
 ```bash
-godot --headless --path . --script res://tests/test_scaffold.gd
+godot --headless --path . --script res://tests/test_player.gd
 ```
 
 ## Structure
