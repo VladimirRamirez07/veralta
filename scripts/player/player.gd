@@ -35,9 +35,11 @@ var _coyote_left: float = 0.0
 var _buffer_left: float = 0.0
 var _is_jumping: bool = false
 var _was_on_floor: bool = true
+var _push_left: float = 0.0
 
 @onready var model: Node3D = $Model
 @onready var camera_rig: CameraRig = $CameraRig
+@onready var lantern: Lantern = $Model/Body/Lantern
 
 
 func _ready() -> void:
@@ -84,7 +86,18 @@ func _physics_process(delta: float) -> void:
 	_check_landing(fall_speed)
 
 
+## Empuje externo (las Sombras). Durante un instante Lia pierde el control.
+func apply_push(impulse: Vector3, duration: float = 0.45) -> void:
+	velocity += impulse
+	_push_left = duration
+
+
+func is_being_pushed() -> bool:
+	return _push_left > 0.0
+
+
 func _update_timers(delta: float, on_floor: bool) -> void:
+	_push_left = maxf(_push_left - delta, 0.0)
 	if on_floor:
 		_coyote_left = coyote_time
 		if velocity.y <= 0.0:
@@ -125,7 +138,11 @@ func _move_horizontal(delta: float, on_floor: bool) -> void:
 	var target := dir * target_speed
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var rate: float
-	if not on_floor:
+	if _push_left > 0.0:
+		# Mientras la empujan, frena poco a poco y no responde a la entrada.
+		target = Vector3.ZERO
+		rate = air_acceleration
+	elif not on_floor:
 		rate = air_acceleration
 	elif dir.length() > 0.01:
 		rate = acceleration

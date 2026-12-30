@@ -47,10 +47,15 @@ const CLEAR_RADIUS := {
 	"wreck_1": 14.0, "wreck_2": 14.0,
 }
 
+const LAMP_CLEAR_RADIUS: float = 5.0
+
 const TREE_MAX_SLOPE: float = 32.0
 const TREE_MAX_HEIGHT: float = 70.0
 
 var tree_positions: PackedVector3Array = []
+## Posicion de la llama de cada farol (para recargar la linterna y la bruma).
+var lamp_positions: PackedVector3Array = []
+var lamp_lights: Array[OmniLight3D] = []
 var rock_positions: PackedVector3Array = []
 var landmark_nodes: Dictionary = {}
 
@@ -80,6 +85,16 @@ func _ready() -> void:
 	_build_wreck("wreck_1", 0.4)
 	_build_wreck("wreck_2", -0.9)
 	_build_heart()
+	_build_lamps()
+
+
+## Enciende o apaga las luces de los faroles (de noche se encienden).
+func set_lamps_lit(lit: bool) -> void:
+	for light in lamp_lights:
+		light.visible = lit
+	for glass in get_tree().get_nodes_in_group("lamp_glass"):
+		var mat := (glass as MeshInstance3D).material_override as StandardMaterial3D
+		mat.emission_energy_multiplier = 3.0 if lit else 0.3
 
 
 func _process(delta: float) -> void:
@@ -143,6 +158,9 @@ func _can_place(x: float, z: float, max_slope: float) -> bool:
 		return false
 	for id in CLEAR_RADIUS:
 		if Vector2(x, z).distance_to(IslandData.LANDMARKS[id]) < CLEAR_RADIUS[id]:
+			return false
+	for lamp in IslandData.LAMPS:
+		if Vector2(x, z).distance_to(lamp) < LAMP_CLEAR_RADIUS:
 			return false
 	return true
 
@@ -433,3 +451,37 @@ func _build_heart() -> void:
 		var world := root.position + p
 		var gy := IslandData.height_at(world.x, world.z) - root.position.y
 		_solid(root, _box(Vector3(1.6, 6.0, 1.2)), PALETTE.stone, Transform3D(Basis(Vector3.UP, -angle), Vector3(p.x, gy + 2.6, p.z)))
+
+
+func _build_lamps() -> void:
+	var root := Node3D.new()
+	root.name = "Lamps"
+	add_child(root)
+	var glass_material := StandardMaterial3D.new()
+	glass_material.albedo_color = Color(1.0, 0.85, 0.55)
+	glass_material.emission_enabled = true
+	glass_material.emission = Color(1.0, 0.72, 0.38)
+	glass_material.emission_energy_multiplier = 0.3
+	for k in IslandData.LAMPS.size():
+		var p: Vector2 = IslandData.LAMPS[k]
+		var post := Node3D.new()
+		post.name = "Lamp%d" % (k + 1)
+		post.position = IslandData.ground_point(p.x, p.y)
+		root.add_child(post)
+		_solid(post, _cylinder(0.12, 0.09, 3.0, 6), PALETTE.wood_dark, Transform3D(Basis(), Vector3(0, 1.5, 0)))
+		_solid(post, _box(Vector3(0.5, 0.08, 0.5)), PALETTE.wood_dark, Transform3D(Basis(), Vector3(0, 3.05, 0)), false)
+		var glass := _solid(post, _cylinder(0.16, 0.16, 0.42, 6), PALETTE.glow, Transform3D(Basis(), Vector3(0, 3.3, 0)), false)
+		glass.material_override = glass_material
+		glass.add_to_group("lamp_glass")
+		_solid(post, _cylinder(0.3, 0.0, 0.3, 6), PALETTE.wood_dark, Transform3D(Basis(), Vector3(0, 3.66, 0)), false)
+		var light := OmniLight3D.new()
+		light.position = Vector3(0, 3.3, 0)
+		light.light_color = Color(1.0, 0.78, 0.5)
+		light.light_energy = 2.2
+		light.omni_range = 13.0
+		light.omni_attenuation = 1.2
+		light.light_volumetric_fog_energy = 1.2
+		light.visible = false
+		post.add_child(light)
+		lamp_lights.append(light)
+		lamp_positions.append(post.position + Vector3(0, 1.2, 0))

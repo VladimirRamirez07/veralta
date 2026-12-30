@@ -97,6 +97,18 @@ const ZONES: Array[Dictionary] = [
 	},
 ]
 
+## Faroles: recargan la linterna y apartan la bruma a su alrededor de noche.
+## Cuatro rodean la plaza del pueblo; el resto marca los caminos principales.
+const LAMPS: Array[Vector2] = [
+	Vector2(11.0, 389.0), Vector2(-11.0, 389.0), Vector2(11.0, 411.0), Vector2(-11.0, 411.0),
+	Vector2(0.0, 452.0),
+	Vector2(-110.0, 300.0), Vector2(-220.0, 180.0), Vector2(-325.0, 85.0),
+	Vector2(120.0, 330.0), Vector2(270.0, 250.0), Vector2(390.0, 160.0), Vector2(410.0, 75.0),
+	Vector2(250.0, 40.0), Vector2(302.0, -218.0),
+	Vector2(-120.0, 100.0), Vector2(-215.0, -250.0),
+	Vector2(20.0, 205.0),
+]
+
 static var _noise: FastNoiseLite
 static var _coast_noise: FastNoiseLite
 
