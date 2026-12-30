@@ -41,7 +41,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | 3 | El mapa que se dibuja y los marcadores | Hecha |
 | 4 | Día y noche, bruma, linterna y Sombras | Hecha |
 | 5 | NPCs, diálogos y Kiko | Hecha |
-| 6 | Misiones, diario e inventario | Pendiente |
+| 6 | Misiones, diario e inventario | Hecha |
 | 7 | Escalada, velero, acertijos de luz y miradores | Pendiente |
 | 8 | Historia completa en tres actos | Pendiente |
 | 9 | Menús, guardado, opciones e idiomas | Pendiente |
@@ -69,6 +69,8 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 | Interactuar | E | X |
 | Mapa | M o Tab | Back / Select |
 | Linterna | F | Y |
+| Diario | J | RB |
+| Silbato (llama a Kiko) | V | Cruceta arriba |
 | Pausa | Esc | Start |
 | En el mapa: poner marcador | Clic izquierdo | A (con el cursor del stick) |
 | En el mapa: quitar marcador | Clic derecho | X |

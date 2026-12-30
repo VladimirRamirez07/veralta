@@ -18,6 +18,8 @@ const PAPER := Color(0.94, 0.89, 0.78)
 const INK := Color(0.3, 0.22, 0.15)
 
 var map_data: MapData
+## Funcion que devuelve los puntos (x, z) de los objetivos de mision activos.
+var quest_targets: Callable
 var player: Player
 var zone_tracker: ZoneTracker
 var is_open: bool = false

@@ -16,6 +16,10 @@
 [ext_resource type="Script" path="res://scripts/npc/villagers.gd" id="14_villagers"]
 [ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="15_dialogue"]
 [ext_resource type="Script" path="res://scripts/player/interactor.gd" id="16_interactor"]
+[ext_resource type="Script" path="res://scripts/world/collectibles.gd" id="17_collectibles"]
+[ext_resource type="Script" path="res://scripts/ui/journal_screen.gd" id="18_journal"]
+[ext_resource type="Script" path="res://scripts/ui/quest_tracker.gd" id="19_tracker"]
+[ext_resource type="Script" path="res://scripts/ui/toast_stack.gd" id="20_toasts"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.33, 0.53, 0.78, 1)
@@ -112,6 +116,9 @@ script = ExtResource("16_interactor")
 [node name="Villagers" type="Node3D" parent="."]
 script = ExtResource("14_villagers")
 
+[node name="Collectibles" type="Node3D" parent="."]
+script = ExtResource("17_collectibles")
+
 [node name="ZoneTracker" type="Node" parent="."]
 script = ExtResource("4_zones")
 target_path = NodePath("../Player")
@@ -155,7 +162,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 15
-text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    E: hablar    F: linterna    M: mapa    Rueda: zoom    Esc: soltar el ratón"
+text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    E: interactuar    F: linterna    M: mapa    J: diario    Rueda: zoom    Esc: soltar el ratón"
 
 [node name="StatusHud" type="Control" parent="HUD"]
 unique_name_in_owner = true
@@ -239,6 +246,22 @@ theme_override_font_sizes/font_size = 19
 text = "E  Hablar"
 horizontal_alignment = 1
 
+[node name="QuestTracker" type="Control" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("19_tracker")
+
+[node name="ToastStack" type="Control" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 3
+mouse_filter = 2
+script = ExtResource("20_toasts")
+
 [node name="DialogueBox" type="Control" parent="HUD"]
 unique_name_in_owner = true
 layout_mode = 3
@@ -262,3 +285,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("9_map_screen")
+
+[node name="JournalScreen" type="Control" parent="MapLayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("18_journal")

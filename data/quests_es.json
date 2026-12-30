@@ -1,0 +1,155 @@
+{
+	"llegada": {
+		"title": "Llegada a Veralta",
+		"giver": "Marisol",
+		"kind": "main",
+		"description": "Don Elías desapareció hace un año mientras trazaba el mapa de la isla. Su carta solo decía: \"Termina el mapa\". Hay que empezar por alguna parte.",
+		"start_flag": "",
+		"objectives": [
+			{
+				"id": "marisol",
+				"text": "Habla con Marisol en la posada",
+				"type": "flag",
+				"flag": "met_marisol",
+				"where": "posada_door"
+			},
+			{
+				"id": "ulises",
+				"text": "Busca a Ulises en el faro de la costa este",
+				"type": "flag",
+				"flag": "met_ulises",
+				"where": "lighthouse"
+			},
+			{
+				"id": "mirador",
+				"text": "Llega al mirador del Bosque de los Susurros",
+				"type": "visit",
+				"landmark": "lookout_bosque",
+				"radius": 18.0,
+				"where": "lookout_bosque"
+			},
+			{
+				"id": "kiko",
+				"text": "Examina la estatua junto al mirador",
+				"type": "flag",
+				"flag": "kiko_awake",
+				"where": "lookout_bosque"
+			}
+		],
+		"reward": {
+			"flag": "act1_done"
+		}
+	},
+	"recetas": {
+		"title": "Recetas perdidas",
+		"giver": "Marisol",
+		"kind": "side",
+		"description": "Marisol quiere cocinar la sopa de su abuela, pero los ingredientes crecen lejos del pueblo, donde ya nadie se atreve a ir.",
+		"start_flag": "quest_recetas_start",
+		"objectives": [
+			{
+				"id": "hongos",
+				"text": "Recoge hongos de sombra en el bosque",
+				"type": "collect",
+				"item": "mushroom",
+				"count": 1,
+				"where": "ingredient_mushroom"
+			},
+			{
+				"id": "berros",
+				"text": "Recoge berros junto a la poza de las cascadas",
+				"type": "collect",
+				"item": "watercress",
+				"count": 1,
+				"where": "ingredient_watercress"
+			},
+			{
+				"id": "hierbabuena",
+				"text": "Recoge hierbabuena en los Llanos del Viento",
+				"type": "collect",
+				"item": "mint",
+				"count": 1,
+				"where": "ingredient_mint"
+			},
+			{
+				"id": "entregar",
+				"text": "Lleva los ingredientes a Marisol",
+				"type": "flag",
+				"flag": "quest_recetas_done",
+				"where": "posada_door"
+			}
+		],
+		"reward": {
+			"consume": {
+				"mushroom": 1,
+				"watercress": 1,
+				"mint": 1
+			},
+			"oil_capacity": 20.0,
+			"flag": "recetas_reward"
+		}
+	},
+	"carga": {
+		"title": "La carga de Rosa",
+		"giver": "Capitana Rosa",
+		"kind": "side",
+		"description": "Cinco cajas del ferry se fueron al agua y la marea las dejó en la Costa de los Naufragios.",
+		"start_flag": "met_rosa",
+		"objectives": [
+			{
+				"id": "cajas",
+				"text": "Encuentra las cajas en la Costa de los Naufragios",
+				"type": "collect",
+				"item": "crate",
+				"count": 5,
+				"where": "costa"
+			},
+			{
+				"id": "entregar",
+				"text": "Avísale a Rosa en el muelle",
+				"type": "flag",
+				"flag": "quest_carga_done",
+				"where": "dock_end"
+			}
+		],
+		"reward": {
+			"consume": {
+				"crate": 5
+			},
+			"reveal_coast": true,
+			"flag": "carga_reward"
+		}
+	},
+	"tesoro": {
+		"title": "El tesoro de Beto",
+		"giver": "Beto",
+		"kind": "side",
+		"description": "Beto dibujó un mapa del tesoro. Las pistas son... creativas.",
+		"start_flag": "quest_tesoro_start",
+		"objectives": [
+			{
+				"id": "buscar",
+				"text": "Busca \"donde el bosque mira al mar, tres pinos y una piedra\"",
+				"type": "collect",
+				"item": "whistle",
+				"count": 1
+			},
+			{
+				"id": "contar",
+				"text": "Cuéntale a Beto lo que encontraste",
+				"type": "flag",
+				"flag": "quest_tesoro_done",
+				"where": "plaza"
+			}
+		],
+		"reward": {
+			"consume": {
+				"treasure_map": 1
+			},
+			"flag": "tesoro_reward"
+		},
+		"start_items": {
+			"treasure_map": 1
+		}
+	}
+}

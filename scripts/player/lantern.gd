@@ -2,22 +2,25 @@ class_name Lantern
 extends Node3D
 ## La linterna de Elias. Se enciende con F (Y en el mando), gasta aceite
 ## mientras esta encendida y se apaga sola al vaciarse. Cerca de un farol se
-## recarga. Su luz aparta la bruma y disuelve las Sombras en LIGHT_RADIUS.
+## recarga. Su luz aparta la bruma y disuelve las Sombras en light_radius.
 
 signal toggled(on: bool)
 signal oil_changed(oil: float)
 signal ran_out
 
-const MAX_OIL: float = 100.0
+const BASE_MAX_OIL: float = 100.0
 ## Aceite por segundo encendida: el tanque lleno dura unos 2.5 minutos.
 const BURN_RATE: float = 0.66
 ## Aceite por segundo junto a un farol.
 const REFILL_RATE: float = 25.0
 const REFILL_DISTANCE: float = 4.0
 ## Radio en metros donde la luz aparta la bruma y disuelve Sombras.
-const LIGHT_RADIUS: float = 11.0
+const BASE_LIGHT_RADIUS: float = 11.0
 
-var oil: float = MAX_OIL
+## Capacidad y alcance actuales (los Ecos de piedra y las misiones los suben).
+var max_oil: float = BASE_MAX_OIL
+var light_radius: float = BASE_LIGHT_RADIUS
+var oil: float = BASE_MAX_OIL
 var is_on: bool = false
 ## Puntos de recarga (faroles) en coordenadas del mundo.
 var refill_points: PackedVector3Array = []
@@ -50,6 +53,18 @@ func set_on(value: bool) -> void:
 	toggled.emit(is_on)
 
 
+## Sube la capacidad del tanque y lo llena.
+func upgrade_capacity(extra: float) -> void:
+	max_oil += extra
+	oil = max_oil
+	oil_changed.emit(oil)
+
+
+func upgrade_radius(extra: float) -> void:
+	light_radius += extra
+	_light.omni_range = light_radius + 4.0
+
+
 func near_refill() -> bool:
 	for p in refill_points:
 		if global_position.distance_to(p) < REFILL_DISTANCE:
@@ -60,7 +75,7 @@ func near_refill() -> bool:
 func _process(delta: float) -> void:
 	var before := oil
 	if near_refill():
-		oil = minf(oil + REFILL_RATE * delta, MAX_OIL)
+		oil = minf(oil + REFILL_RATE * delta, max_oil)
 	elif is_on:
 		oil = maxf(oil - BURN_RATE * delta, 0.0)
 		if oil <= 0.0:
