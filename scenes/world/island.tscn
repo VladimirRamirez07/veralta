@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_player"]
 [ext_resource type="Script" path="res://scripts/map/map_explorer.gd" id="8_explorer"]
 [ext_resource type="Script" path="res://scripts/ui/map_screen.gd" id="9_map_screen"]
+[ext_resource type="Script" path="res://scripts/world/day_night.gd" id="10_day_night"]
+[ext_resource type="Script" path="res://scripts/world/mist.gd" id="11_mist"]
+[ext_resource type="Script" path="res://scripts/enemies/shadow_spawner.gd" id="12_spawner"]
+[ext_resource type="Script" path="res://scripts/ui/status_hud.gd" id="13_status"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.33, 0.53, 0.78, 1)
@@ -30,6 +34,10 @@ fog_enabled = true
 fog_light_color = Color(0.78, 0.82, 0.86, 1)
 fog_density = 0.0016
 fog_sky_affect = 0.35
+volumetric_fog_density = 0.0
+volumetric_fog_albedo = Color(0.7, 0.76, 0.86, 1)
+volumetric_fog_length = 90.0
+volumetric_fog_ambient_inject = 0.6
 
 [sub_resource type="StandardMaterial3D" id="mat_sea"]
 transparency = 1
@@ -66,6 +74,18 @@ light_color = Color(1, 0.95, 0.86, 1)
 shadow_enabled = true
 directional_shadow_max_distance = 140.0
 
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, 0.612372, -0.612372, 0, 0.707107, 0.707107, 0.866025, -0.353553, 0.353553, 0, 60, 0)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 0.0
+visible = false
+
+[node name="DayNight" type="Node" parent="."]
+script = ExtResource("10_day_night")
+sun_path = NodePath("../Sun")
+moon_path = NodePath("../Moon")
+environment_path = NodePath("../WorldEnvironment")
+
 [node name="Terrain" type="Node3D" parent="."]
 script = ExtResource("2_terrain")
 
@@ -90,6 +110,12 @@ target_path = NodePath("../Player")
 [node name="OceanGuard" type="Node" parent="."]
 script = ExtResource("5_ocean")
 player_path = NodePath("../Player")
+
+[node name="Mist" type="Node3D" parent="."]
+script = ExtResource("11_mist")
+
+[node name="ShadowSpawner" type="Node3D" parent="."]
+script = ExtResource("12_spawner")
 
 [node name="MapExplorer" type="Node" parent="."]
 script = ExtResource("8_explorer")
@@ -120,7 +146,20 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 15
-text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    Rueda: zoom    M: mapa    Esc: soltar el ratón"
+text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    F: linterna    M: mapa    Rueda: zoom    Esc: soltar el ratón"
+
+[node name="StatusHud" type="Control" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("13_status")
 
 [node name="ZoneBanner" type="Control" parent="HUD"]
 unique_name_in_owner = true

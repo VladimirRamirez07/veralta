@@ -39,7 +39,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | 1 | Personaje en tercera persona y cámara | Hecha |
 | 2 | Terreno de la isla y sus 6 zonas | Hecha |
 | 3 | El mapa que se dibuja y los marcadores | Hecha |
-| 4 | Día y noche, bruma, linterna y Sombras | Pendiente |
+| 4 | Día y noche, bruma, linterna y Sombras | Hecha |
 | 5 | NPCs, diálogos y Kiko | Pendiente |
 | 6 | Misiones, diario e inventario | Pendiente |
 | 7 | Escalada, velero, acertijos de luz y miradores | Pendiente |
