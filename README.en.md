@@ -37,7 +37,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 |---|---|---|
 | 0 | Project base, CI and controls | Done |
 | 1 | Third-person character and camera | Done |
-| 2 | Island terrain and its 6 zones | Pending |
+| 2 | Island terrain and its 6 zones | Done |
 | 3 | The self-drawing map and markers | Pending |
 | 4 | Day and night, mist, lantern and Shadows | Pending |
 | 5 | NPCs, dialogue and Kiko | Pending |

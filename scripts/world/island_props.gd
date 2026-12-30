@@ -1,0 +1,435 @@
+class_name IslandProps
+extends Node3D
+## Pone los objetos de la isla sobre el terreno: arboles y rocas repartidos por
+## zona, y los puntos de referencia (pueblo, muelle, faro, miradores, molinos,
+## barcos encallados y el Corazon). Son piezas provisionales low-poly hechas
+## con primitivas; el arte final llega en la Fase 10.
+
+const PALETTE := {
+	"pine": Color(0.24, 0.43, 0.27),
+	"pine_dark": Color(0.18, 0.34, 0.22),
+	"leaf": Color(0.38, 0.56, 0.3),
+	"trunk": Color(0.42, 0.29, 0.2),
+	"stone": Color(0.6, 0.58, 0.54),
+	"stone_dark": Color(0.45, 0.44, 0.42),
+	"wood": Color(0.52, 0.37, 0.24),
+	"wood_dark": Color(0.36, 0.25, 0.17),
+	"roof": Color(0.66, 0.27, 0.2),
+	"roof_alt": Color(0.36, 0.42, 0.5),
+	"white": Color(0.92, 0.9, 0.86),
+	"red": Color(0.75, 0.25, 0.22),
+	"glow": Color(1.0, 0.82, 0.45),
+}
+
+## Colores de las casas del pueblo.
+const HOUSE_COLORS: Array[Color] = [
+	Color(0.93, 0.82, 0.6), Color(0.55, 0.72, 0.78), Color(0.85, 0.55, 0.45),
+	Color(0.68, 0.78, 0.55), Color(0.92, 0.9, 0.84), Color(0.78, 0.62, 0.75),
+]
+
+## Distancia minima entre arboles por zona (metros) y probabilidad de que un
+## punto de la grilla lleve arbol. Fuera de las zonas se usa "default".
+const TREE_DENSITY := {
+	"bosque": [9.0, 0.85],
+	"puerto_niebla": [26.0, 0.25],
+	"cascadas": [16.0, 0.55],
+	"costa": [30.0, 0.15],
+	"llanos": [40.0, 0.2],
+	"pico": [22.0, 0.4],
+	"default": [18.0, 0.45],
+}
+
+## Radio libre de arboles alrededor de cada punto de referencia.
+const CLEAR_RADIUS := {
+	"plaza": 75.0, "lookout_bosque": 14.0, "lookout_cascadas": 14.0,
+	"lookout_costa": 14.0, "lighthouse": 16.0, "heart": 30.0,
+	"windmill_1": 10.0, "windmill_2": 10.0, "windmill_3": 10.0,
+	"wreck_1": 14.0, "wreck_2": 14.0,
+}
+
+const TREE_MAX_SLOPE: float = 32.0
+const TREE_MAX_HEIGHT: float = 70.0
+
+var tree_positions: PackedVector3Array = []
+var rock_positions: PackedVector3Array = []
+var landmark_nodes: Dictionary = {}
+
+var _materials: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
+var _tree_colliders: StaticBody3D
+var _trunk_shape: CylinderShape3D
+var _windmill_blades: Array[Node3D] = []
+
+
+func _ready() -> void:
+	_rng.seed = IslandData.SEED
+	_tree_colliders = StaticBody3D.new()
+	_tree_colliders.name = "TreeColliders"
+	add_child(_tree_colliders)
+	_trunk_shape = CylinderShape3D.new()
+	_trunk_shape.radius = 0.35
+	_trunk_shape.height = 3.0
+	_scatter_trees_and_rocks()
+	_build_village()
+	_build_dock()
+	_build_lighthouse()
+	for id in ["lookout_bosque", "lookout_cascadas", "lookout_costa"]:
+		_build_lookout(id)
+	for id in ["windmill_1", "windmill_2", "windmill_3"]:
+		_build_windmill(id)
+	_build_wreck("wreck_1", 0.4)
+	_build_wreck("wreck_2", -0.9)
+	_build_heart()
+
+
+func _process(delta: float) -> void:
+	for blades in _windmill_blades:
+		blades.rotate_z(0.6 * delta)
+
+
+# --- arboles y rocas ------------------------------------------------------------
+
+func _scatter_trees_and_rocks() -> void:
+	var pine_points: Array[Transform3D] = []
+	var round_points: Array[Transform3D] = []
+	var rock_points: Array[Transform3D] = []
+	var half := IslandData.SIZE / 2.0
+	var step := 9.0
+	var z := -half
+	while z < half:
+		var x := -half
+		while x < half:
+			var px := x + _rng.randf_range(-3.5, 3.5)
+			var pz := z + _rng.randf_range(-3.5, 3.5)
+			var roll := _rng.randf()
+			var zone := IslandData.zone_at(px, pz)
+			var zone_id: String = zone.get("id", "default")
+			var density: Array = TREE_DENSITY.get(zone_id, TREE_DENSITY.default)
+			# Una celda de 9 m lleva arbol con la probabilidad de la zona, ajustada
+			# a su espaciado.
+			var chance: float = density[1] * pow(step / density[0], 2.0)
+			if roll < chance and _can_place(px, pz, TREE_MAX_SLOPE):
+				var ground := IslandData.ground_point(px, pz)
+				var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.35))
+				var t := Transform3D(basis, ground)
+				if zone_id == "puerto_niebla" or zone_id == "costa":
+					round_points.append(t)
+				else:
+					pine_points.append(t)
+				tree_positions.append(ground)
+				_add_trunk_collider(ground)
+			elif roll > 0.985 and _can_place(px, pz, 40.0):
+				var ground2 := IslandData.ground_point(px, pz)
+				var s := _rng.randf_range(0.6, 2.2)
+				var rb := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * 0.7, s))
+				rock_points.append(Transform3D(rb, ground2 + Vector3.UP * 0.2 * s))
+				rock_positions.append(ground2)
+			x += step
+		z += step
+	_add_multimesh("Pines", _pine_mesh(), pine_points)
+	_add_multimesh("RoundTrees", _round_tree_mesh(), round_points)
+	_add_multimesh("Rocks", _rock_mesh(), rock_points)
+
+
+func _can_place(x: float, z: float, max_slope: float) -> bool:
+	var h := IslandData.height_at(x, z)
+	if h < 2.6 or h > TREE_MAX_HEIGHT:
+		return false
+	if IslandData.slope_deg(x, z) > max_slope:
+		return false
+	if Vector2(x, z).distance_to(IslandData.POND_CENTER) < IslandData.POND_RADIUS + 18.0:
+		return false
+	if Vector2(x, z).distance_to(Vector2(IslandData.SPAWN.x, IslandData.SPAWN.z)) < 12.0:
+		return false
+	for id in CLEAR_RADIUS:
+		if Vector2(x, z).distance_to(IslandData.LANDMARKS[id]) < CLEAR_RADIUS[id]:
+			return false
+	return true
+
+
+func _add_trunk_collider(ground: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	collision.shape = _trunk_shape
+	collision.position = ground + Vector3.UP * 1.5
+	_tree_colliders.add_child(collision)
+
+
+func _add_multimesh(node_name: String, mesh: Mesh, points: Array[Transform3D]) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = points.size()
+	for i in points.size():
+		mm.set_instance_transform(i, points[i])
+	var instance := MultiMeshInstance3D.new()
+	instance.name = node_name
+	instance.multimesh = mm
+	add_child(instance)
+
+
+# --- mallas de las piezas ------------------------------------------------------
+
+func _pine_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_cone(st, Vector3(0, 0, 0), 0.28, 0.2, 2.0, 6, PALETTE.trunk)
+	_add_cone(st, Vector3(0, 1.6, 0), 2.1, 0.0, 3.2, 7, PALETTE.pine)
+	_add_cone(st, Vector3(0, 3.4, 0), 1.55, 0.0, 2.6, 7, PALETTE.pine_dark)
+	return _finish(st)
+
+
+func _round_tree_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_cone(st, Vector3(0, 0, 0), 0.25, 0.18, 2.4, 6, PALETTE.trunk)
+	_add_blob(st, Vector3(0, 3.2, 0), 1.8, PALETTE.leaf)
+	return _finish(st)
+
+
+func _rock_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_blob(st, Vector3.ZERO, 1.0, PALETTE.stone)
+	return _finish(st)
+
+
+func _finish(st: SurfaceTool) -> ArrayMesh:
+	var mesh := st.commit()
+	mesh.surface_set_material(0, _vertex_color_material())
+	return mesh
+
+
+## Cono o tronco de cono (top_radius 0 = cono) con caras planas.
+func _add_cone(st: SurfaceTool, base: Vector3, radius: float, top_radius: float, height: float, sides: int, color: Color) -> void:
+	for k in sides:
+		var a0 := TAU * k / sides
+		var a1 := TAU * (k + 1) / sides
+		var b0 := base + Vector3(cos(a0) * radius, 0, sin(a0) * radius)
+		var b1 := base + Vector3(cos(a1) * radius, 0, sin(a1) * radius)
+		var t0 := base + Vector3(cos(a0) * top_radius, height, sin(a0) * top_radius)
+		var t1 := base + Vector3(cos(a1) * top_radius, height, sin(a1) * top_radius)
+		var axis_mid := base + Vector3.UP * height * 0.5
+		_tri(st, b0, t1, b1, color, axis_mid)
+		if top_radius > 0.0:
+			_tri(st, b0, t0, t1, color, axis_mid)
+			_tri(st, base + Vector3.UP * height, t1, t0, color, base)
+
+
+## Bola low-poly (octaedro subdividido una vez y deformado).
+func _add_blob(st: SurfaceTool, center: Vector3, radius: float, color: Color) -> void:
+	var v := [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]
+	var faces := [[0, 4, 3], [0, 3, 5], [0, 5, 2], [0, 2, 4], [1, 3, 4], [1, 5, 3], [1, 2, 5], [1, 4, 2]]
+	for f in faces:
+		var a: Vector3 = v[f[0]]
+		var b: Vector3 = v[f[1]]
+		var c: Vector3 = v[f[2]]
+		var ab := (a + b).normalized()
+		var bc := (b + c).normalized()
+		var ca := (c + a).normalized()
+		for tri in [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]:
+			var p0: Vector3 = center + _wobble(tri[0]) * radius
+			var p1: Vector3 = center + _wobble(tri[1]) * radius
+			var p2: Vector3 = center + _wobble(tri[2]) * radius
+			_tri(st, p0, p1, p2, color, center)
+
+
+func _wobble(dir: Vector3) -> Vector3:
+	var n := sin(dir.x * 7.1 + dir.z * 3.7) * 0.08 + cos(dir.y * 5.3) * 0.06
+	return dir * (1.0 + n)
+
+
+## Triangulo con normal plana que mira hacia afuera de inside (un punto dentro
+## de la pieza). Godot toma como cara frontal la que tiene los vertices en
+## sentido horario vista de frente, asi que se emiten a, c, b.
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color, inside: Vector3) -> void:
+	var n := (b - a).cross(c - a).normalized()
+	if n.dot((a + b + c) / 3.0 - inside) < 0.0:
+		var t := b
+		b = c
+		c = t
+		n = -n
+	st.set_color(color)
+	for v in [a, c, b]:
+		st.set_normal(n)
+		st.add_vertex(v)
+
+
+func _vertex_color_material() -> StandardMaterial3D:
+	if not _materials.has("_vertex"):
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 1.0
+		_materials["_vertex"] = mat
+	return _materials["_vertex"]
+
+
+func _material(color: Color, emission: float = 0.0) -> StandardMaterial3D:
+	var key := color.to_html() + str(emission)
+	if not _materials.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 1.0
+		if emission > 0.0:
+			mat.emission_enabled = true
+			mat.emission = color
+			mat.emission_energy_multiplier = emission
+		_materials[key] = mat
+	return _materials[key]
+
+
+# --- piezas con colision ---------------------------------------------------------
+
+## Agrega una pieza solida: mesh primitivo + colision de la misma forma.
+func _solid(parent: Node3D, mesh: PrimitiveMesh, color: Color, transform: Transform3D, collide: bool = true) -> MeshInstance3D:
+	mesh.material = _material(color)
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	if collide:
+		var body := StaticBody3D.new()
+		body.transform = transform
+		parent.add_child(body)
+		body.add_child(instance)
+		var collision := CollisionShape3D.new()
+		collision.shape = mesh.create_convex_shape(true, true)
+		body.add_child(collision)
+	else:
+		instance.transform = transform
+		parent.add_child(instance)
+	return instance
+
+
+func _box(size: Vector3) -> BoxMesh:
+	var m := BoxMesh.new()
+	m.size = size
+	return m
+
+
+func _cylinder(bottom: float, top: float, height: float, sides: int = 8) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.bottom_radius = bottom
+	m.top_radius = top
+	m.height = height
+	m.radial_segments = sides
+	m.rings = 1
+	return m
+
+
+func _prism(size: Vector3) -> PrismMesh:
+	var m := PrismMesh.new()
+	m.size = size
+	return m
+
+
+func _landmark_root(id: String) -> Node3D:
+	var p: Vector2 = IslandData.LANDMARKS[id]
+	var root := Node3D.new()
+	root.name = id.to_pascal_case()
+	root.position = IslandData.ground_point(p.x, p.y)
+	add_child(root)
+	landmark_nodes[id] = root
+	return root
+
+
+# --- puntos de referencia ----------------------------------------------------------
+
+func _build_village() -> void:
+	var plaza := _landmark_root("plaza")
+	# Plaza empedrada y fuente.
+	_solid(plaza, _cylinder(9.0, 9.0, 0.3, 12), PALETTE.stone, Transform3D(Basis(), Vector3(0, 0.05, 0)), false)
+	_solid(plaza, _cylinder(1.6, 1.8, 0.9, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 0.45, 0)))
+	_solid(plaza, _cylinder(0.3, 0.3, 1.6, 6), PALETTE.stone, Transform3D(Basis(), Vector3(0, 1.4, 0)))
+	# Casas en anillo alrededor de la plaza, de cara a ella. La posada es la mas grande.
+	var count := 11
+	for k in count:
+		var angle := TAU * k / count + 0.2
+		var radius := 30.0 + (k % 3) * 9.0
+		var local := Vector3(cos(angle) * radius, 0, sin(angle) * radius)
+		var world := plaza.position + local
+		var ground_y := IslandData.height_at(world.x, world.z) - plaza.position.y
+		var is_inn := k == 0
+		var size := Vector3(10, 6, 8) if is_inn else Vector3(6, 4.2, 6.5)
+		# La cara +Z de la casa (la puerta) mira hacia el centro de la plaza.
+		var basis := Basis(Vector3.UP, atan2(-local.x, -local.z))
+		var house := Node3D.new()
+		house.name = "Posada" if is_inn else "Casa%d" % k
+		house.transform = Transform3D(basis, Vector3(local.x, ground_y, local.z))
+		plaza.add_child(house)
+		var wall_color: Color = HOUSE_COLORS[k % HOUSE_COLORS.size()]
+		_solid(house, _box(size), wall_color, Transform3D(Basis(), Vector3(0, size.y / 2.0, 0)))
+		var roof_color: Color = PALETTE.roof if k % 2 == 0 else PALETTE.roof_alt
+		_solid(house, _prism(Vector3(size.x + 0.8, 2.2, size.z + 0.8)), roof_color, Transform3D(Basis(), Vector3(0, size.y + 1.1, 0)))
+		# Puerta mirando a la plaza.
+		_solid(house, _box(Vector3(1.2, 2.2, 0.15)), PALETTE.wood_dark, Transform3D(Basis(), Vector3(0, 1.1, size.z / 2.0 + 0.05)), false)
+
+
+func _build_dock() -> void:
+	var dock := Node3D.new()
+	dock.name = "Dock"
+	add_child(dock)
+	landmark_nodes["dock"] = dock
+	var deck_y := 2.0
+	var start_z := 455.0
+	var length := 52.0
+	_solid(dock, _box(Vector3(4, 0.3, length)), PALETTE.wood, Transform3D(Basis(), Vector3(0, deck_y, start_z + length / 2.0)))
+	var z := start_z + 4.0
+	while z < start_z + length:
+		for x in [-1.8, 1.8]:
+			_solid(dock, _cylinder(0.18, 0.18, 6.0, 6), PALETTE.wood_dark, Transform3D(Basis(), Vector3(x, deck_y - 2.6, z)), false)
+		z += 6.0
+	# El ferry de la capitana Rosa, amarrado al final del muelle.
+	var ferry := Node3D.new()
+	ferry.name = "Ferry"
+	ferry.position = Vector3(7.0, 0.4, start_z + length - 10.0)
+	dock.add_child(ferry)
+	_solid(ferry, _box(Vector3(6, 2.2, 16)), PALETTE.white, Transform3D(Basis(), Vector3(0, 1.1, 0)))
+	_solid(ferry, _box(Vector3(4, 2.4, 5)), PALETTE.red, Transform3D(Basis(), Vector3(0, 3.4, 2.0)))
+
+
+func _build_lighthouse() -> void:
+	var root := _landmark_root("lighthouse")
+	_solid(root, _cylinder(3.2, 2.2, 16.0, 10), PALETTE.white, Transform3D(Basis(), Vector3(0, 8, 0)))
+	_solid(root, _cylinder(2.3, 2.3, 1.6, 10), PALETTE.red, Transform3D(Basis(), Vector3(0, 13.5, 0)), false)
+	_solid(root, _cylinder(1.6, 1.6, 2.2, 8), PALETTE.glow, Transform3D(Basis(), Vector3(0, 17.1, 0)), false).material_override = _material(PALETTE.glow, 1.5)
+	_solid(root, _cylinder(2.4, 0.0, 2.0, 10), PALETTE.red, Transform3D(Basis(), Vector3(0, 19.2, 0)), false)
+
+
+func _build_lookout(id: String) -> void:
+	var root := _landmark_root(id)
+	# Torre de piedra antigua con plataforma y brasero apagado.
+	_solid(root, _cylinder(4.2, 3.2, 1.2, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 0.6, 0)))
+	_solid(root, _cylinder(2.8, 2.4, 16.0, 8), PALETTE.stone, Transform3D(Basis(), Vector3(0, 9.2, 0)))
+	_solid(root, _cylinder(3.6, 3.6, 0.6, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 17.5, 0)))
+	_solid(root, _cylinder(1.0, 0.6, 1.0, 6), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 18.3, 0)))
+
+
+func _build_windmill(id: String) -> void:
+	var root := _landmark_root(id)
+	_solid(root, _cylinder(2.6, 1.7, 9.0, 8), PALETTE.white, Transform3D(Basis(), Vector3(0, 4.5, 0)))
+	_solid(root, _cylinder(2.0, 0.0, 2.4, 8), PALETTE.roof, Transform3D(Basis(), Vector3(0, 10.2, 0)), false)
+	var blades := Node3D.new()
+	blades.name = "Blades"
+	blades.position = Vector3(0, 8.4, -2.1)
+	root.add_child(blades)
+	for k in 4:
+		var b := Basis(Vector3.BACK, TAU * k / 4.0)
+		_solid(blades, _box(Vector3(0.9, 6.5, 0.12)), PALETTE.wood, Transform3D(b, b * Vector3(0, 3.4, 0)), false)
+	_windmill_blades.append(blades)
+
+
+func _build_wreck(id: String, yaw: float) -> void:
+	var root := _landmark_root(id)
+	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, 0.35)
+	_solid(root, _box(Vector3(4.5, 2.6, 13)), PALETTE.wood_dark, Transform3D(basis, Vector3(0, 0.6, 0)))
+	_solid(root, _cylinder(0.25, 0.2, 9.0, 6), PALETTE.wood, Transform3D(basis * Basis(Vector3.RIGHT, 0.2), basis * Vector3(0, 5.5, 1.5)), false)
+
+
+func _build_heart() -> void:
+	var root := _landmark_root("heart")
+	_solid(root, _cylinder(1.6, 2.2, 3.0, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 1.5, 0)))
+	_solid(root, _cylinder(0.9, 0.9, 0.9, 8), PALETTE.glow, Transform3D(Basis(), Vector3(0, 3.4, 0)), false).material_override = _material(PALETTE.glow, 2.0)
+	for k in 8:
+		var angle := TAU * k / 8.0
+		var p := Vector3(cos(angle) * 12.0, 0, sin(angle) * 12.0)
+		var world := root.position + p
+		var gy := IslandData.height_at(world.x, world.z) - root.position.y
+		_solid(root, _box(Vector3(1.6, 6.0, 1.2)), PALETTE.stone, Transform3D(Basis(Vector3.UP, -angle), Vector3(p.x, gy + 2.6, p.z)))
