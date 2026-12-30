@@ -515,5 +515,72 @@
 				]
 			]
 		}
+	],
+	"elias": [
+		{
+			"id": "epilogue",
+			"if": {
+				"flag": "map_complete"
+			},
+			"lines": [
+				[
+					"Elías",
+					"Lo terminaste. Cada playa, cada roca, cada camino."
+				],
+				[
+					"Elías",
+					"Yo tardé treinta años en dibujar la mitad. Tú la terminaste en una temporada."
+				],
+				[
+					"Lía",
+					"Tuve ayuda. Un guardián de piedra muy insistente."
+				],
+				[
+					"Kiko",
+					"*bip-bip!*"
+				],
+				[
+					"Elías",
+					"El mapa es tuyo, Lía. Y la isla también, si te quieres quedar."
+				]
+			]
+		},
+		{
+			"id": "after",
+			"if": {
+				"flag": "game_complete"
+			},
+			"lines": [
+				[
+					"Elías",
+					"El taller está como lo dejé, menos el polvo. Marisol no me deja olvidar que me fui un año."
+				],
+				[
+					"Elías",
+					"Cuando termines el mapa, tráemelo. Quiero verlo completo."
+				]
+			]
+		},
+		{
+			"id": "heart",
+			"if": {
+				"not_flag": "game_complete"
+			},
+			"lines": [
+				[
+					"Elías",
+					"El Corazón necesita ver la isla como es ahora. Muéstrale tu mapa."
+				]
+			]
+		},
+		{
+			"id": "default",
+			"lines": [
+				[
+					"Elías",
+					"Ve con cuidado, Lía."
+				]
+			]
+		}
 	]
 }

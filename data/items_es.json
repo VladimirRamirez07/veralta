@@ -80,5 +80,11 @@
 		"category": "quest",
 		"color": "#c9a24a",
 		"total": 3
+	},
+	"notebook": {
+		"name": "Libreta de Elías",
+		"description": "Su libreta de campo. Habla de tres miradores y de algo que llama el Corazón.",
+		"category": "key",
+		"color": "#7a5a3a"
 	}
 }

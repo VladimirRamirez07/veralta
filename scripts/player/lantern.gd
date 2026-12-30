@@ -65,6 +65,12 @@ func upgrade_radius(extra: float) -> void:
 	_light.omni_range = light_radius + 4.0
 
 
+## Llena el tanque (al dormir en la posada).
+func refill_full() -> void:
+	oil = max_oil
+	oil_changed.emit(oil)
+
+
 func near_refill() -> bool:
 	for p in refill_points:
 		if global_position.distance_to(p) < REFILL_DISTANCE:

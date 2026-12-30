@@ -72,6 +72,8 @@ var can_glide: bool = false
 var wall_normal: Vector3 = Vector3.ZERO
 ## Altura de la superficie del agua donde nada (o -INF fuera del agua).
 var water_level: float = -INF
+## Lia esta dentro de un interior (la posada, el taller o el faro).
+var in_interior: bool = false
 
 var _coyote_left: float = 0.0
 var _buffer_left: float = 0.0

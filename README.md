@@ -43,7 +43,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | 5 | NPCs, diálogos y Kiko | Hecha |
 | 6 | Misiones, diario e inventario | Hecha |
 | 7 | Nado, escalada, velero, acertijos de luz y miradores | Hecha |
-| 8 | Historia completa en tres actos | Pendiente |
+| 8 | Historia completa en tres actos, interiores y cinemáticas | Hecha |
 | 9 | Menús, guardado, opciones e idiomas | Pendiente |
 | 10 | Arte final, música y sonido | Pendiente |
 | 11 | Pulido, README completo y Releases | Pendiente |

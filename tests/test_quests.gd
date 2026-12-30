@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_test_logic()
 	_gs.reset()
 	_world = load(ISLAND).instantiate()
+	_world.cinematics_enabled = false
 	root.add_child(_world)
 	current_scene = _world
 	_run()
@@ -121,7 +122,7 @@ func _test_logic() -> void:
 	_expect(not log.is_active("recetas"), "Recetas no empieza sin hablar con Marisol")
 	_gs.set_flag("met_marisol")
 	log.evaluate()
-	_expect(log.step("llegada") == 1 and not _gs.has_flag("q:llegada:marisol") and _gs.has_flag("q:llegada:ulises"), "Hablar con Marisol avanza la mision")
+	_expect(log.step("llegada") == 1 and not _gs.has_flag("q:llegada:marisol") and _gs.has_flag("q:llegada:taller"), "Hablar con Marisol avanza la mision")
 	_gs.set_flag("quest_recetas_start")
 	log.evaluate()
 	_expect(log.is_active("recetas") and log.tracked == "llegada", "Recetas empieza, pero se sigue la principal")
@@ -138,13 +139,14 @@ func _test_logic() -> void:
 	_expect(inv.count("mushroom") == 0 and inv.count("mint") == 0, "La entrega gasta los ingredientes")
 	_expect(rewards.size() == 1 and rewards[0][0] == "recetas" and rewards[0][1].get("oil_capacity", 0) > 0, "La recompensa agranda la linterna")
 	# Una visita se cumple solo cerca del lugar.
+	_gs.set_flag("taller_visited")
 	_gs.set_flag("met_ulises")
 	log.evaluate()
 	var lookout: Vector2 = IslandData.LANDMARKS.lookout_bosque
 	log.evaluate(Vector3(lookout.x + 60.0, 0, lookout.y))
-	_expect(log.step("llegada") == 2, "Lejos del mirador no cuenta la visita")
+	_expect(log.step("llegada") == 3, "Lejos del mirador no cuenta la visita")
 	log.evaluate(Vector3(lookout.x + 5.0, 0, lookout.y))
-	_expect(log.step("llegada") == 3, "Cerca del mirador si cuenta")
+	_expect(log.step("llegada") == 4, "Cerca del mirador si cuenta")
 	# El tesoro entrega el mapa al empezar.
 	_gs.set_flag("quest_tesoro_start")
 	log.evaluate()
@@ -154,7 +156,7 @@ func _test_logic() -> void:
 	var log2 := QuestLog.new()
 	log2.from_dict(saved)
 	log2.setup(inv, _gs, Callable())
-	_expect(log2.is_done("recetas") and log2.step("llegada") == 3, "El progreso se guarda y se carga")
+	_expect(log2.is_done("recetas") and log2.step("llegada") == 4, "El progreso se guarda y se carga")
 	var inv2 := Inventory.new()
 	inv2.from_dict(inv.to_dict())
 	_expect(inv2.count("treasure_map") == 1, "El inventario se guarda y se carga")

@@ -18,6 +18,7 @@ var _world: Node3D
 func _initialize() -> void:
 	_test_map_data()
 	_world = load(ISLAND).instantiate()
+	_world.cinematics_enabled = false
 	root.add_child(_world)
 	current_scene = _world
 	_run()

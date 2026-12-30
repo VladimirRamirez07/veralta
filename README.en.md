@@ -43,7 +43,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | 5 | NPCs, dialogue and Kiko | Done |
 | 6 | Quests, journal and inventory | Done |
 | 7 | Swimming, climbing, glider, light puzzles and lookouts | Done |
-| 8 | Full three-act story | Pending |
+| 8 | Full three-act story, interiors and cutscenes | Done |
 | 9 | Menus, saving, options and languages | Pending |
 | 10 | Final art, music and sound | Pending |
 | 11 | Polish, full README and Releases | Pending |

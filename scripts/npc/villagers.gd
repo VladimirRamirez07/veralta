@@ -16,7 +16,7 @@ const ROSTER := {
 		"name": "Marisol",
 		"look": {"shirt": Color(0.78, 0.36, 0.42), "pants": Color(0.3, 0.26, 0.34), "skin": Color(0.78, 0.58, 0.44), "hair": Color(0.15, 0.1, 0.08), "apron": Color(0.95, 0.93, 0.88), "long_hair": true},
 		"schedule": [
-			{"from": 6.0, "to": 21.0, "anchor": "posada_door", "activity": "stand"},
+			{"from": 6.0, "to": 21.0, "anchor": "posada_porch", "activity": "stand"},
 			{"from": 21.0, "to": 6.0, "anchor": "posada_door", "activity": "home"},
 		],
 	},
@@ -149,6 +149,9 @@ func _build_anchors(props: IslandProps) -> void:
 			var door: Vector3 = (child as Node3D).global_transform * Vector3(0, 0, depth / 2.0 + 1.0)
 			var key := "posada_door" if child.name == "Posada" else "casa_%s_door" % child.name.trim_prefix("Casa")
 			anchors[key] = _ground(door)
+			if child.name == "Posada":
+				# Marisol atiende a un lado de la puerta, para no taparla.
+				anchors.posada_porch = _ground((child as Node3D).global_transform * Vector3(2.6, 0, depth / 2.0 + 1.0))
 	anchors.dock_start = _ground(Vector3(0.0, 0, 444.0))
 	anchors.dock_mid = Vector3(-0.8, 2.2, 478.0)
 	anchors.dock_end = Vector3(1.0, 2.2, 500.0)

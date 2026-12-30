@@ -13,6 +13,8 @@ var lantern: Lantern
 var lamp_positions: PackedVector3Array = []
 ## Zonas despejadas para siempre por los miradores: (x, z, radio).
 var cleared: Array[Vector3] = []
+## Al final de la historia la bruma se va de toda la isla.
+var cleared_forever: bool = false
 
 var _volume: FogVolume
 var _material: ShaderMaterial
@@ -53,7 +55,10 @@ func setup(cycle: DayNight, data: MapData, light: Lantern, terrain: IslandTerrai
 ## Regla de la bruma: es de noche, el punto no esta en el mapa y no lo
 ## alumbra un farol ni la linterna encendida.
 func is_in_mist(point: Vector3) -> bool:
-	if day_night == null or day_night.night_factor() < 0.5:
+	if day_night == null or day_night.night_factor() < 0.5 or cleared_forever:
+		return false
+	# Los interiores estan muy por debajo de la isla: ahi no hay bruma.
+	if point.y < IslandData.SEA_FLOOR - 50.0:
 		return false
 	if map_data.is_revealed(point.x, point.z):
 		return false
@@ -95,7 +100,7 @@ func _process(delta: float) -> void:
 	_mask_timer -= delta
 	if _mask_dirty and _mask_timer <= 0.0:
 		_update_mask()
-	var night := day_night.night_factor() if day_night else 0.0
+	var night := day_night.night_factor() if day_night and not cleared_forever else 0.0
 	_material.set_shader_parameter("night", night)
 	_material.set_shader_parameter("time_offset", Time.get_ticks_msec() / 1000.0)
 	if lantern and lantern.is_on:
