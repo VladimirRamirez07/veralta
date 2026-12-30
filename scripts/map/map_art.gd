@@ -95,7 +95,7 @@ static func _tree_mark(img: Image, p: Vector2) -> void:
 
 
 static func _house_mark(img: Image, p: Vector2, side: int) -> void:
-	var half := side / 2
+	var half: int = floori(side / 2.0)
 	for dy in range(-half, half + 1):
 		for dx in range(-half, half + 1):
 			var px := int(p.x) + dx

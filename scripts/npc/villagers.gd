@@ -112,17 +112,17 @@ func setup(props: IslandProps, terrain: IslandTerrain, cycle: DayNight, player: 
 	_tag_navigation_sources(props, terrain)
 	for id in ROSTER:
 		var data: Dictionary = ROSTER[id]
-		var npc := Npc.new()
-		npc.id = id
-		npc.name = id.to_pascal_case()
-		npc.display_name = data.name
-		npc.look = data.look
-		npc.schedule = data.schedule
-		npc.anchors = anchors
-		npc.day_night = cycle
-		npc.use_navigation = data.get("navigation", true)
-		add_child(npc)
-		npcs[id] = npc
+		var resident := Npc.new()
+		resident.id = id
+		resident.name = id.to_pascal_case()
+		resident.display_name = data.name
+		resident.look = data.look
+		resident.schedule = data.schedule
+		resident.anchors = anchors
+		resident.day_night = cycle
+		resident.use_navigation = data.get("navigation", true)
+		add_child(resident)
+		npcs[id] = resident
 	kiko = Kiko.new()
 	kiko.name = "Kiko"
 	kiko.player = player

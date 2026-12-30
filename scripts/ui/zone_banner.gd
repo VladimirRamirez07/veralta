@@ -10,7 +10,6 @@ var _tween: Tween
 
 @onready var _title: Label = $Box/Title
 @onready var _subtitle: Label = $Box/Subtitle
-@onready var _rule: ColorRect = $Box/Rule
 
 
 func _ready() -> void:
