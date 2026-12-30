@@ -151,5 +151,63 @@
 		"start_items": {
 			"treasure_map": 1
 		}
+	},
+	"miradores": {
+		"title": "Los tres miradores",
+		"giver": "Diario de Elías",
+		"kind": "main",
+		"description": "La libreta de Elías habla de tres miradores antiguos. Cada uno se enciende con un acertijo de luz, despeja la bruma de su zona y guarda algo que ayuda a seguir.",
+		"start_flag": "act1_done",
+		"objectives": [
+			{
+				"id": "encender",
+				"text": "Enciende los tres miradores",
+				"type": "flags",
+				"flags": [
+					"lit_lookout_bosque",
+					"lit_lookout_cascadas",
+					"lit_lookout_costa"
+				],
+				"count": 3,
+				"where_each": [
+					"lookout_bosque",
+					"lookout_cascadas",
+					"lookout_costa"
+				]
+			}
+		],
+		"reward": {
+			"flag": "act2_done"
+		}
+	},
+	"faro": {
+		"title": "Las luces del faro",
+		"giver": "Ulises",
+		"kind": "side",
+		"description": "El faro lleva un año apagado. Ulises dice que el mecanismo necesita tres engranajes antiguos que quedaron en las ruinas de la isla.",
+		"start_flag": "quest_faro_start",
+		"objectives": [
+			{
+				"id": "engranajes",
+				"text": "Encuentra los tres engranajes antiguos",
+				"type": "collect",
+				"item": "faro_gear",
+				"count": 3,
+				"show_pickups": true
+			},
+			{
+				"id": "entregar",
+				"text": "Llévale los engranajes a Ulises en el faro",
+				"type": "flag",
+				"flag": "quest_faro_done",
+				"where": "lighthouse_door"
+			}
+		],
+		"reward": {
+			"consume": {
+				"faro_gear": 3
+			},
+			"flag": "faro_lit"
+		}
 	}
 }

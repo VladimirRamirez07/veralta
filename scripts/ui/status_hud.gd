@@ -11,6 +11,7 @@ const MIST_COLOR := Color(0.7, 0.8, 1.0)
 var day_night: DayNight
 var lantern: Lantern
 var spawner: ShadowSpawner
+var player: Player
 
 var _clock: Label
 var _oil_bar: ProgressBar
@@ -18,13 +19,17 @@ var _oil_fill: StyleBoxFlat
 var _oil_label: Label
 var _mist_label: Label
 var _icon: Control
+var _stamina_bar: ProgressBar
+var _stamina_fill: StyleBoxFlat
+var _stamina_label: Label
+const STAMINA_COLOR := Color(0.62, 0.86, 0.55)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	offset_left = -260.0
-	offset_top = -128.0
+	offset_top = -168.0
 	offset_right = -24.0
 	offset_bottom = -20.0
 	_build()
@@ -50,6 +55,17 @@ func _process(_delta: float) -> void:
 		_oil_label.add_theme_color_override("font_color", PAPER if lantern.is_on else Color(PAPER, 0.7))
 	if spawner:
 		_mist_label.visible = spawner.player_in_mist()
+	if player:
+		var show := player.stamina < player.max_stamina - 0.5 or player.is_climbing()
+		_stamina_bar.visible = show
+		_stamina_label.visible = show
+		var r := player.stamina / player.max_stamina
+		_stamina_bar.value = r * 100.0
+		_stamina_fill.bg_color = OIL_LOW if r < 0.25 else STAMINA_COLOR
+
+
+func stamina_visible() -> bool:
+	return _stamina_bar.visible
 
 
 func _build() -> void:
@@ -63,6 +79,24 @@ func _build() -> void:
 	_mist_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_mist_label.visible = false
 	column.add_child(_mist_label)
+	_stamina_label = _label("Resistencia", 13, Color(PAPER, 0.8))
+	_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_stamina_label.visible = false
+	column.add_child(_stamina_label)
+	_stamina_bar = ProgressBar.new()
+	_stamina_bar.show_percentage = false
+	_stamina_bar.custom_minimum_size = Vector2(0, 6)
+	_stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sback := StyleBoxFlat.new()
+	sback.bg_color = Color(0, 0, 0, 0.4)
+	sback.set_corner_radius_all(3)
+	_stamina_fill = StyleBoxFlat.new()
+	_stamina_fill.bg_color = STAMINA_COLOR
+	_stamina_fill.set_corner_radius_all(3)
+	_stamina_bar.add_theme_stylebox_override("background", sback)
+	_stamina_bar.add_theme_stylebox_override("fill", _stamina_fill)
+	_stamina_bar.visible = false
+	column.add_child(_stamina_bar)
 	var clock_row := HBoxContainer.new()
 	clock_row.alignment = BoxContainer.ALIGNMENT_END
 	clock_row.add_theme_constant_override("separation", 8)

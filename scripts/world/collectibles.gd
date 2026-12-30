@@ -45,6 +45,10 @@ const CRATE_SPOTS: Array[Vector2] = [
 ## El tesoro: "donde el bosque mira al mar, tres pinos y una piedra".
 const TREASURE_SPOT := Vector2(-430.0, 150.0)
 
+## Engranajes del faro de Ulises: arriba de una roca en los llanos (hay que
+## escalar), en las ruinas del bosque y en un islote frente a la costa.
+const GEAR_GROUND := Vector2(-258.0, 168.0)
+
 const ECHO_COUNT: int = 30
 const ECHO_MIN_SPACING: float = 55.0
 
@@ -63,7 +67,7 @@ static func valid_ground(p: Vector2, min_height: float = 2.6, max_slope: float =
 			var a := TAU * k / steps
 			var q := p + Vector2(cos(a), sin(a)) * ring * 3.0
 			var h := IslandData.height_at(q.x, q.y)
-			if h >= min_height and IslandData.slope_deg(q.x, q.y) <= max_slope and Vector2(q).distance_to(IslandData.POND_CENTER) > IslandData.POND_RADIUS + 3.0:
+			if h >= min_height and IslandData.slope_deg(q.x, q.y) <= max_slope and Vector2(q).distance_to(IslandData.POND_CENTER) > IslandData.POND_RADIUS + 3.0 and not LookoutData.blocks(q) and not ClimbRocks.blocks(q):
 				return Vector3(q.x, h, q.y)
 	return IslandData.ground_point(p.x, p.y)
 
@@ -112,6 +116,16 @@ func _spawn_all() -> void:
 		if c:
 			c.requires_flag = "met_rosa"
 			c.locked_prompt = "Una caja con un sello"
+	var gears := {
+		"gear_llanos": ClimbRocks.top_point("gear_llanos"),
+		"gear_bosque": valid_ground(GEAR_GROUND),
+		"gear_islet": ClimbRocks.top_point("gear_islet"),
+	}
+	for gid in gears:
+		var g := _spawn(gid, "gear", "faro_gear", "Recoger el engranaje", gears[gid])
+		if g:
+			g.requires_flag = "quest_faro_start"
+			g.locked_prompt = "Un engranaje de bronce"
 	var t := _spawn("treasure", "treasure", "whistle", "Mover la piedra", valid_ground(TREASURE_SPOT))
 	if t:
 		t.requires_flag = "q:tesoro:buscar"

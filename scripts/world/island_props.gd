@@ -41,8 +41,8 @@ const TREE_DENSITY := {
 
 ## Radio libre de arboles alrededor de cada punto de referencia.
 const CLEAR_RADIUS := {
-	"plaza": 75.0, "lookout_bosque": 14.0, "lookout_cascadas": 14.0,
-	"lookout_costa": 14.0, "lighthouse": 16.0, "heart": 30.0,
+	"plaza": 75.0, "lookout_bosque": 32.0, "lookout_cascadas": 32.0,
+	"lookout_costa": 36.0, "lighthouse": 16.0, "heart": 30.0,
 	"windmill_1": 10.0, "windmill_2": 10.0, "windmill_3": 10.0,
 	"wreck_1": 14.0, "wreck_2": 14.0,
 }
@@ -64,6 +64,9 @@ var _rng := RandomNumberGenerator.new()
 var _tree_colliders: StaticBody3D
 var _trunk_shape: CylinderShape3D
 var _windmill_blades: Array[Node3D] = []
+var lighthouse_beam: Node3D
+var lighthouse_lit: bool = false
+var _lighthouse_glass: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -100,6 +103,8 @@ func set_lamps_lit(lit: bool) -> void:
 func _process(delta: float) -> void:
 	for blades in _windmill_blades:
 		blades.rotate_z(0.6 * delta)
+	if lighthouse_beam and lighthouse_beam.visible:
+		lighthouse_beam.rotate_y(0.9 * delta)
 
 
 # --- arboles y rocas ------------------------------------------------------------
@@ -413,17 +418,86 @@ func _build_lighthouse() -> void:
 	var root := _landmark_root("lighthouse")
 	_solid(root, _cylinder(3.2, 2.2, 16.0, 10), PALETTE.white, Transform3D(Basis(), Vector3(0, 8, 0)))
 	_solid(root, _cylinder(2.3, 2.3, 1.6, 10), PALETTE.red, Transform3D(Basis(), Vector3(0, 13.5, 0)), false)
-	_solid(root, _cylinder(1.6, 1.6, 2.2, 8), PALETTE.glow, Transform3D(Basis(), Vector3(0, 17.1, 0)), false).material_override = _material(PALETTE.glow, 1.5)
+	var glass := _solid(root, _cylinder(1.6, 1.6, 2.2, 8), PALETTE.glow, Transform3D(Basis(), Vector3(0, 17.1, 0)), false)
+	_lighthouse_glass = StandardMaterial3D.new()
+	_lighthouse_glass.albedo_color = Color(0.55, 0.52, 0.45)
+	_lighthouse_glass.emission_enabled = true
+	_lighthouse_glass.emission = PALETTE.glow
+	_lighthouse_glass.emission_energy_multiplier = 0.0
+	glass.material_override = _lighthouse_glass
 	_solid(root, _cylinder(2.4, 0.0, 2.0, 10), PALETTE.red, Transform3D(Basis(), Vector3(0, 19.2, 0)), false)
+	# El haz giratorio: dos conos de luz opuestos y un foco que los acompana.
+	lighthouse_beam = Node3D.new()
+	lighthouse_beam.name = "Beam"
+	lighthouse_beam.position = Vector3(0, 17.1, 0)
+	lighthouse_beam.visible = false
+	root.add_child(lighthouse_beam)
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.albedo_color = Color(1.0, 0.9, 0.6, 0.16)
+	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for side in [-1.0, 1.0]:
+		var cone := MeshInstance3D.new()
+		var cm := _cylinder(0.0, 7.0, 60.0, 12)
+		cm.material = beam_mat
+		cone.mesh = cm
+		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cone.rotation.z = side * PI / 2.0
+		cone.position = Vector3(side * -30.0, 0, 0)
+		lighthouse_beam.add_child(cone)
+	var spot := SpotLight3D.new()
+	spot.light_color = Color(1.0, 0.9, 0.65)
+	spot.light_energy = 6.0
+	spot.spot_range = 140.0
+	spot.spot_angle = 10.0
+	spot.rotation.y = -PI / 2.0
+	lighthouse_beam.add_child(spot)
+
+
+## Enciende el faro de Ulises (la luz gira de noche).
+func set_lighthouse_lit(lit: bool, night: bool) -> void:
+	lighthouse_lit = lit
+	_lighthouse_glass.emission_energy_multiplier = (3.0 if night else 1.0) if lit else 0.0
+	lighthouse_beam.visible = lit and night
 
 
 func _build_lookout(id: String) -> void:
+	var def: Dictionary = LookoutData.LOOKOUTS[id]
+	var c := LookoutData.center(id)
+	var top := LookoutData.top_height(id)
+	var low := INF
+	for i in 5:
+		for j in 5:
+			var x := c.x - LookoutData.HALF + LookoutData.HALF * i * 0.5
+			var z := c.y - LookoutData.HALF + LookoutData.HALF * j * 0.5
+			low = minf(low, IslandData.height_at(x, z))
+	# Plataforma de piedra antigua (escalable en las cascadas).
+	var side := LookoutData.HALF * 2.0
+	var platform := ClimbRocks.build_rock(self, id.to_pascal_case() + "Platform", c, Vector2(side, side), low - 1.0, top, def.climbable)
+	platform.add_to_group("lookout_platform")
+	if def.access == "ramp":
+		_build_ramp(c, top)
 	var root := _landmark_root(id)
-	# Torre de piedra antigua con plataforma y brasero apagado.
-	_solid(root, _cylinder(4.2, 3.2, 1.2, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 0.6, 0)))
-	_solid(root, _cylinder(2.8, 2.4, 16.0, 8), PALETTE.stone, Transform3D(Basis(), Vector3(0, 9.2, 0)))
-	_solid(root, _cylinder(3.6, 3.6, 0.6, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 17.5, 0)))
-	_solid(root, _cylinder(1.0, 0.6, 1.0, 6), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 18.3, 0)))
+	root.position = Vector3(c.x, top, c.y)
+	# Torre: base, fuste, mirador y el brasero apagado de la cima.
+	_solid(root, _cylinder(2.6, 2.2, 1.0, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 0.5, 0)))
+	_solid(root, _cylinder(2.1, 1.7, 14.0, 8), PALETTE.stone, Transform3D(Basis(), Vector3(0, 8.0, 0)))
+	_solid(root, _cylinder(3.0, 3.0, 0.6, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 15.3, 0)))
+	_solid(root, _cylinder(0.9, 0.55, 1.0, 6), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 16.1, 0)))
+
+
+## Rampa de piedra en el lado este de la plataforma del bosque.
+func _build_ramp(c: Vector2, top: float) -> void:
+	var foot_x := c.x + LookoutData.HALF + 12.0
+	var foot := IslandData.height_at(foot_x, c.y)
+	var rise := maxf(top - foot, 0.3)
+	var run := LookoutData.HALF + 12.0 - LookoutData.HALF
+	var length := sqrt(run * run + rise * rise)
+	var angle := atan2(rise, run)
+	var mid := Vector3(c.x + LookoutData.HALF + run * 0.5, (top + foot) * 0.5 - 0.25, c.y)
+	var basis := Basis(Vector3.BACK, -angle)
+	_solid(self, _box(Vector3(length + 0.6, 0.5, 5.0)), PALETTE.stone_dark, Transform3D(basis, mid))
 
 
 func _build_windmill(id: String) -> void:

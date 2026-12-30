@@ -10,6 +10,9 @@ signal interacted(by: Player)
 ## Distancia maxima en metros, medida en el plano.
 @export var radius: float = 2.6
 @export var enabled: bool = true
+## Si dos cosas compiten, gana la de mas prioridad (cada punto vale 2 m).
+## Las piezas de los acertijos le ganan a Kiko, que suele estar delante.
+@export var priority: float = 0.0
 
 
 func _ready() -> void:

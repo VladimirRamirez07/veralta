@@ -42,7 +42,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | 4 | Día y noche, bruma, linterna y Sombras | Hecha |
 | 5 | NPCs, diálogos y Kiko | Hecha |
 | 6 | Misiones, diario e inventario | Hecha |
-| 7 | Escalada, velero, acertijos de luz y miradores | Pendiente |
+| 7 | Nado, escalada, velero, acertijos de luz y miradores | Hecha |
 | 8 | Historia completa en tres actos | Pendiente |
 | 9 | Menús, guardado, opciones e idiomas | Pendiente |
 | 10 | Arte final, música y sonido | Pendiente |
@@ -64,7 +64,9 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 |---|---|---|
 | Moverse | W A S D o flechas | Stick izquierdo |
 | Cámara | Ratón | Stick derecho |
-| Saltar | Espacio | A |
+| Saltar (en el agua: salir a la orilla) | Espacio | A |
+| Abrir o cerrar el velero (en el aire) | Espacio | A |
+| Escalar (con guantes) | Caminar hacia una roca con marcas ocres | Stick izquierdo |
 | Correr | Shift | Clic del stick izquierdo |
 | Interactuar | E | X |
 | Mapa | M o Tab | Back / Select |

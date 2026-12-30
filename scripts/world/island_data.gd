@@ -226,3 +226,14 @@ static func zone_by_id(id: String) -> Dictionary:
 ## Punto en el terreno (con altura) de una posicion (x, z).
 static func ground_point(x: float, z: float) -> Vector3:
 	return Vector3(x, height_at(x, z), z)
+
+
+## Altura de la superficie del agua en (x, z), o -INF si ahi no hay agua.
+## Hay agua donde el terreno queda bajo el mar o bajo la poza de las cascadas.
+static func water_level_at(x: float, z: float) -> float:
+	var h := height_at(x, z)
+	if Vector2(x, z).distance_to(POND_CENTER) < POND_RADIUS + 6.0 and h < POND_LEVEL:
+		return POND_LEVEL
+	if h < SEA_LEVEL:
+		return SEA_LEVEL
+	return -INF

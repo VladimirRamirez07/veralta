@@ -89,6 +89,8 @@ func done_ids() -> Array[String]:
 func objective_progress(objective: Dictionary) -> Array:
 	if objective.get("type") == "collect":
 		return [mini(_inventory.count(objective.item), int(objective.count)), int(objective.count)]
+	if objective.get("type") == "flags":
+		return [mini(_flags_set(objective), int(objective.count)), int(objective.count)]
 	return []
 
 
@@ -154,6 +156,8 @@ func _objective_met(obj: Dictionary, player_position: Variant) -> bool:
 			return _inventory.has(obj.item, int(obj.count))
 		"flag":
 			return _state.has_flag(obj.flag)
+		"flags":
+			return _flags_set(obj) >= int(obj.count)
 		"visit":
 			if player_position == null:
 				return false
@@ -161,6 +165,15 @@ func _objective_met(obj: Dictionary, player_position: Variant) -> bool:
 			var pp: Vector3 = player_position
 			return Vector2(pp.x, pp.z).distance_to(p) <= float(obj.get("radius", 15.0))
 	return false
+
+
+## Cuantas de las banderas de un objetivo "flags" estan puestas.
+func _flags_set(obj: Dictionary) -> int:
+	var n := 0
+	for f in obj.get("flags", []):
+		if _state.has_flag(f):
+			n += 1
+	return n
 
 
 func _complete(id: String) -> void:

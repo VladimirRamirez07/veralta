@@ -15,6 +15,8 @@ uniform vec3 lantern_position = vec3(0.0, -1000.0, 0.0);
 uniform float lantern_radius = 0.0;
 uniform vec4 lamps[24];
 uniform int lamp_count = 0;
+uniform vec4 cleared[4];
+uniform int cleared_count = 0;
 uniform float time_offset = 0.0;
 
 float hash(vec3 p) {
@@ -43,6 +45,9 @@ void fog() {
 	density *= smoothstep(lantern_radius * 0.55, lantern_radius, distance(wp, lantern_position));
 	for (int i = 0; i < lamp_count; i++) {
 		density *= smoothstep(lamps[i].w * 0.5, lamps[i].w, distance(wp, lamps[i].xyz));
+	}
+	for (int i = 0; i < cleared_count; i++) {
+		density *= smoothstep(cleared[i].w * 0.85, cleared[i].w, distance(wp.xz, cleared[i].xz));
 	}
 	DENSITY = density * max_density;
 	ALBEDO = albedo;

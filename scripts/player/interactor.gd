@@ -37,12 +37,13 @@ func find_best() -> Interactable:
 		var to := it.global_position - origin
 		to.y = 0.0
 		var d := to.length()
-		if d > it.radius or d >= best_d:
+		var score := d - it.priority * 2.0
+		if d > it.radius or score >= best_d:
 			continue
 		if d > 0.6 and facing.dot(to / d) < FACING_MIN:
 			continue
 		best = it
-		best_d = d
+		best_d = score
 	return best
 
 

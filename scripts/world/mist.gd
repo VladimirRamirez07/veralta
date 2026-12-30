@@ -11,6 +11,8 @@ var day_night: DayNight
 var map_data: MapData
 var lantern: Lantern
 var lamp_positions: PackedVector3Array = []
+## Zonas despejadas para siempre por los miradores: (x, z, radio).
+var cleared: Array[Vector3] = []
 
 var _volume: FogVolume
 var _material: ShaderMaterial
@@ -58,7 +60,24 @@ func is_in_mist(point: Vector3) -> bool:
 	for p in lamp_positions:
 		if Vector2(p.x, p.z).distance_to(Vector2(point.x, point.z)) < LAMP_CLEAR_RADIUS:
 			return false
+	for c in cleared:
+		if Vector2(c.x, c.y).distance_to(Vector2(point.x, point.z)) < c.z:
+			return false
 	return true
+
+
+## Un mirador encendido despeja la bruma de su zona para siempre.
+func clear_area(center: Vector2, radius: float) -> void:
+	for c in cleared:
+		if Vector2(c.x, c.y).is_equal_approx(center):
+			return
+	cleared.append(Vector3(center.x, center.y, radius))
+	if _material:
+		var packed: Array[Vector4] = []
+		for c in cleared:
+			packed.append(Vector4(c.x, 0.0, c.y, c.z))
+		_material.set_shader_parameter("cleared", packed)
+		_material.set_shader_parameter("cleared_count", packed.size())
 
 
 ## La linterna encendida alumbra el punto.

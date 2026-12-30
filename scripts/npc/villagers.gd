@@ -159,7 +159,7 @@ func _build_anchors(props: IslandProps) -> void:
 	anchors.windmill_door = _ground(Vector3(wm.x + 3.5, 0, wm.y))
 	anchors.windmill_field = _ground(Vector3(wm.x + 12.0, 0, wm.y + 8.0))
 	var lb: Vector2 = IslandData.LANDMARKS.lookout_bosque
-	anchors.kiko_spot = _ground(Vector3(lb.x + 5.5, 0, lb.y + 3.0)) + Vector3.UP * 0.1
+	anchors.kiko_spot = _ground(Vector3(lb.x + LookoutData.HALF + 14.0, 0, lb.y + 5.0)) + Vector3.UP * 0.1
 
 
 func _ground(p: Vector3) -> Vector3:

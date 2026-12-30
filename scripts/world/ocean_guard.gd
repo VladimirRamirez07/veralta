@@ -1,13 +1,15 @@
 class_name OceanGuard
 extends Node
-## Si Lia se mete demasiado al mar, la corriente la devuelve al ultimo punto
-## seguro en tierra. Nadar llega en la Fase 7; por ahora el mar es el limite.
+## Lia puede nadar en el mar, pero si se aleja demasiado de la costa la
+## corriente la devuelve al ultimo punto seguro en tierra.
 
 signal returned_to_shore
 
 @export var player_path: NodePath
-## Profundidad bajo el nivel del mar a la que se activa la corriente.
-@export var max_depth: float = 0.9
+## Metros mar adentro, desde la costa, donde empieza la corriente.
+@export var max_offshore: float = 55.0
+## Ningun punto puede quedar mas lejos que esto del centro de la isla.
+@export var hard_limit: float = 590.0
 
 var last_safe_position: Vector3
 
@@ -26,8 +28,18 @@ func _physics_process(_delta: float) -> void:
 	var p := _player.global_position
 	if _player.is_on_floor() and p.y > IslandData.SEA_LEVEL + 0.4:
 		last_safe_position = p
-	elif p.y < IslandData.SEA_LEVEL - max_depth:
+	elif too_far(p) or p.y < IslandData.SEA_FLOOR - 2.0:
 		_return_to_shore()
+
+
+## El punto esta mas alla de donde la corriente deja nadar.
+static func limit_at(angle: float, offshore: float = 55.0, hard: float = 590.0) -> float:
+	return minf(IslandData.coast_radius(angle) + offshore, hard)
+
+
+func too_far(p: Vector3) -> bool:
+	var flat := Vector2(p.x, p.z)
+	return flat.length() > limit_at(atan2(flat.y, flat.x), max_offshore, hard_limit)
 
 
 func _return_to_shore() -> void:
