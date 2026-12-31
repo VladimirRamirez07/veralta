@@ -57,6 +57,7 @@ var tree_positions: PackedVector3Array = []
 var lamp_positions: PackedVector3Array = []
 var lamp_lights: Array[OmniLight3D] = []
 var rock_positions: PackedVector3Array = []
+var bush_positions: PackedVector3Array = []
 var landmark_nodes: Dictionary = {}
 
 var _materials: Dictionary = {}
@@ -109,9 +110,32 @@ func _process(delta: float) -> void:
 
 # --- arboles y rocas ------------------------------------------------------------
 
+## Que parte de los arboles de cada zona son de copa redonda (el resto, pinos).
+const BROADLEAF_SHARE := {
+	"puerto_niebla": 1.0, "costa": 0.9, "llanos": 0.85, "cascadas": 0.45,
+	"bosque": 0.2, "pico": 0.0, "default": 0.5,
+}
+## Probabilidad de un arbusto en una celda sin arbol, por zona.
+const BUSH_CHANCE := {
+	"bosque": 0.12, "cascadas": 0.1, "llanos": 0.06, "puerto_niebla": 0.05,
+	"costa": 0.04, "pico": 0.05, "default": 0.07,
+}
+
+
 func _scatter_trees_and_rocks() -> void:
-	var pine_points: Array[Transform3D] = []
-	var round_points: Array[Transform3D] = []
+	# Las variantes, tamanos y tonos salen de otro generador, asi el reparto de
+	# arboles (y las pruebas que lo cuentan) no cambia al tocar su aspecto.
+	var style := RandomNumberGenerator.new()
+	style.seed = IslandData.SEED + 17
+	var pines: Array = []
+	var broadleaves: Array = []
+	var bushes: Array = []
+	for k in TreeMeshes.PINE_VARIANTS:
+		pines.append([[], []])
+	for k in TreeMeshes.BROADLEAF_VARIANTS:
+		broadleaves.append([[], []])
+	for k in TreeMeshes.BUSH_VARIANTS:
+		bushes.append([[], []])
 	var rock_points: Array[Transform3D] = []
 	var half := IslandData.SIZE / 2.0
 	var step := 9.0
@@ -132,10 +156,18 @@ func _scatter_trees_and_rocks() -> void:
 				var ground := IslandData.ground_point(px, pz)
 				var tree_basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.35))
 				var t := Transform3D(tree_basis, ground)
-				if zone_id == "puerto_niebla" or zone_id == "costa":
-					round_points.append(t)
+				var share: float = BROADLEAF_SHARE.get(zone_id, BROADLEAF_SHARE.default)
+				if ground.y > 55.0:
+					share = 0.0
+				var tint := _tint(style)
+				if style.randf() < share:
+					var bucket: Array = broadleaves[style.randi() % broadleaves.size()]
+					bucket[0].append(t)
+					bucket[1].append(tint)
 				else:
-					pine_points.append(t)
+					var bucket: Array = pines[style.randi() % pines.size()]
+					bucket[0].append(t)
+					bucket[1].append(tint)
 				tree_positions.append(ground)
 				_add_trunk_collider(ground)
 			elif roll > 0.985 and _can_place(px, pz, 40.0):
@@ -144,11 +176,34 @@ func _scatter_trees_and_rocks() -> void:
 				var rb := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * 0.7, s))
 				rock_points.append(Transform3D(rb, ground2 + Vector3.UP * 0.2 * s))
 				rock_positions.append(ground2)
+			elif style.randf() < BUSH_CHANCE.get(zone_id, BUSH_CHANCE.default) and _can_place(px, pz, 30.0):
+				var bx := px + style.randf_range(-2.0, 2.0)
+				var bz := pz + style.randf_range(-2.0, 2.0)
+				var bs := style.randf_range(0.75, 1.4)
+				var bb := Basis(Vector3.UP, style.randf() * TAU).scaled(Vector3(bs, bs * style.randf_range(0.8, 1.1), bs))
+				var bucket: Array = bushes[style.randi() % bushes.size()]
+				bucket[0].append(Transform3D(bb, IslandData.ground_point(bx, bz) + Vector3.DOWN * 0.05))
+				bucket[1].append(_tint(style))
+				bush_positions.append(IslandData.ground_point(bx, bz))
 			x += step
 		z += step
-	_add_multimesh("Pines", _pine_mesh(), pine_points)
-	_add_multimesh("RoundTrees", _round_tree_mesh(), round_points)
+	for k in pines.size():
+		_add_multimesh("Pines%d" % k, TreeMeshes.pine(k), pines[k][0], pines[k][1], WorldMaterials.foliage())
+	for k in broadleaves.size():
+		_add_multimesh("Broadleaf%d" % k, TreeMeshes.broadleaf(k), broadleaves[k][0], broadleaves[k][1], WorldMaterials.foliage())
+	for k in bushes.size():
+		var bush_mm := _add_multimesh("Bushes%d" % k, TreeMeshes.bush(k), bushes[k][0], bushes[k][1], WorldMaterials.foliage())
+		bush_mm.visibility_range_end = 170.0
+		bush_mm.visibility_range_end_margin = 20.0
+		bush_mm.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	_add_multimesh("Rocks", _rock_mesh(), rock_points)
+
+
+## Un tono propio por planta: algunas mas amarillas, otras mas oscuras.
+func _tint(rng: RandomNumberGenerator) -> Color:
+	var v := rng.randf_range(0.86, 1.08)
+	var warm := rng.randf_range(-0.05, 0.07)
+	return Color(v + warm, v + warm * 0.4, v - warm * 0.6)
 
 
 func _can_place(x: float, z: float, max_slope: float) -> bool:
@@ -177,37 +232,26 @@ func _add_trunk_collider(ground: Vector3) -> void:
 	_tree_colliders.add_child(collision)
 
 
-func _add_multimesh(node_name: String, mesh: Mesh, points: Array[Transform3D]) -> void:
+func _add_multimesh(node_name: String, mesh: Mesh, points: Array, tints: Array = [], material: Material = null) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not tints.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = points.size()
 	for i in points.size():
 		mm.set_instance_transform(i, points[i])
+		if mm.use_colors:
+			mm.set_instance_color(i, tints[i])
 	var instance := MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = mm
+	if material:
+		instance.material_override = material
 	add_child(instance)
+	return instance
 
 
 # --- mallas de las piezas ------------------------------------------------------
-
-func _pine_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_add_cone(st, Vector3(0, 0, 0), 0.28, 0.2, 2.0, 6, PALETTE.trunk)
-	_add_cone(st, Vector3(0, 1.6, 0), 2.1, 0.0, 3.2, 7, PALETTE.pine)
-	_add_cone(st, Vector3(0, 3.4, 0), 1.55, 0.0, 2.6, 7, PALETTE.pine_dark)
-	return _finish(st, WorldMaterials.foliage())
-
-
-func _round_tree_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_add_cone(st, Vector3(0, 0, 0), 0.25, 0.18, 2.4, 6, PALETTE.trunk)
-	_add_blob(st, Vector3(0, 3.2, 0), 1.8, PALETTE.leaf)
-	return _finish(st, WorldMaterials.foliage())
-
 
 func _rock_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
@@ -497,8 +541,8 @@ func _build_ramp(c: Vector2, top: float) -> void:
 	var length := sqrt(run * run + rise * rise)
 	var angle := atan2(rise, run)
 	var mid := Vector3(c.x + LookoutData.HALF + run * 0.5, (top + foot) * 0.5 - 0.25, c.y)
-	var basis := Basis(Vector3.BACK, -angle)
-	_solid(self, _box(Vector3(length + 0.6, 0.5, 5.0)), PALETTE.stone_dark, Transform3D(basis, mid))
+	var tilt := Basis(Vector3.BACK, -angle)
+	_solid(self, _box(Vector3(length + 0.6, 0.5, 5.0)), PALETTE.stone_dark, Transform3D(tilt, mid))
 
 
 func _build_windmill(id: String) -> void:

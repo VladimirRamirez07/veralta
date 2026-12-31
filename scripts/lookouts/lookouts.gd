@@ -9,11 +9,11 @@ var puzzles: Dictionary = {}
 
 func setup(guardian: Kiko) -> void:
 	for id in LookoutData.ids():
-		var puzzle := LightPuzzle.new()
-		add_child(puzzle)
-		puzzle.setup(id, guardian)
-		puzzle.solved.connect(func(lid: String) -> void: lit.emit(lid))
-		puzzles[id] = puzzle
+		var lookout_puzzle := LightPuzzle.new()
+		add_child(lookout_puzzle)
+		lookout_puzzle.setup(id, guardian)
+		lookout_puzzle.solved.connect(func(lid: String) -> void: lit.emit(lid))
+		puzzles[id] = lookout_puzzle
 
 
 func puzzle(id: String) -> LightPuzzle:

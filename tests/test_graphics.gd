@@ -5,7 +5,8 @@ extends SceneTree
 ##
 ## 1. El cielo es el shader propio y sigue al reloj: sol, luna, noche y fase.
 ## 2. El mar y la poza usan el shader de agua con sus ajustes.
-## 3. Terreno y arboles usan sus shaders; las rocas no se mecen.
+## 3. Terreno, arboles y arbustos usan sus shaders, con variantes y tonos;
+##    las rocas no se mecen.
 ## 4. La altura exacta de la malla coincide con la colision del suelo.
 ## 5. Las cascadas nacen en la meseta, siguen el relieve y caen en la poza.
 ## 6. La hierba crece cerca de Lia, sobre el suelo y fuera del agua, sigue a
@@ -116,10 +117,28 @@ func _test_materials() -> void:
 	var mesh_instance: MeshInstance3D = chunk.get_child(0)
 	_expect(_shader_path(mesh_instance.mesh.surface_get_material(0)) == "res://shaders/terrain.gdshader", "El terreno usa shaders/terrain.gdshader")
 	var props: IslandProps = _world.props
-	for name in ["Pines", "RoundTrees"]:
-		var trees: MultiMeshInstance3D = props.get_node(name)
-		var mat := trees.multimesh.mesh.surface_get_material(0)
-		_expect(_shader_path(mat) == "res://shaders/foliage.gdshader", "%s se mecen con el viento" % name)
+	var plants := 0
+	var kinds := 0
+	for prefix in ["Pines", "Broadleaf", "Bushes"]:
+		var variants := 0
+		for node in props.get_children():
+			if node is MultiMeshInstance3D and String(node.name).begins_with(prefix):
+				var plant := node as MultiMeshInstance3D
+				variants += 1
+				plants += plant.multimesh.instance_count
+				_expect(_shader_path(plant.material_override) == "res://shaders/foliage.gdshader", "%s se mece con el viento" % plant.name)
+				_expect(plant.multimesh.use_colors, "%s tiene un tono propio por planta" % plant.name)
+				_expect(plant.multimesh.mesh.get_faces().size() > 60, "%s tiene una forma con detalle" % plant.name)
+		_expect(variants >= 2, "Hay al menos dos variantes de %s (%d)" % [prefix, variants])
+		if variants > 0:
+			kinds += 1
+	_expect(kinds == 3, "Hay pinos, arboles de copa redonda y arbustos")
+	_expect(props.bush_positions.size() > 150, "Hay arbustos repartidos por la isla (%d)" % props.bush_positions.size())
+	for b in props.bush_positions:
+		if b.y < 2.4:
+			_failures.append("Un arbusto quedo en la arena o el agua en %s" % b)
+			break
+	_expect(plants >= props.tree_positions.size(), "Cada arbol se dibuja")
 	var rocks: MultiMeshInstance3D = props.get_node("Rocks")
 	_expect(_shader_path(rocks.multimesh.mesh.surface_get_material(0)) == "", "Las rocas no se mecen")
 	var rock_mat := rocks.multimesh.mesh.surface_get_material(0) as StandardMaterial3D

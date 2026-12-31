@@ -55,7 +55,7 @@ func _bar() -> ColorRect:
 	return r
 
 
-func _center_label(size: int, offset: float) -> Label:
+func _center_label(font_size_px: int, offset: float) -> Label:
 	var l := Label.new()
 	l.set_anchors_preset(Control.PRESET_CENTER)
 	l.offset_left = -500.0
@@ -64,7 +64,7 @@ func _center_label(size: int, offset: float) -> Label:
 	l.offset_bottom = offset + 30.0
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size_px)
 	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.9))
 	l.modulate.a = 0.0
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

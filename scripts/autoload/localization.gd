@@ -26,11 +26,11 @@ static func load_translations() -> void:
 	var es := Translation.new()
 	es.locale = "es"
 	TranslationServer.add_translation(es)
-	var t := Translation.new()
-	t.locale = "en"
+	var english := Translation.new()
+	english.locale = "en"
 	for key in data:
-		t.add_message(key, data[key])
-	TranslationServer.add_translation(t)
+		english.add_message(key, data[key])
+	TranslationServer.add_translation(english)
 
 
 ## Traduce un texto desde cualquier lugar (tambien codigo estatico).

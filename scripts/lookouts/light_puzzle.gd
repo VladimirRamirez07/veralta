@@ -349,8 +349,8 @@ func _draw_beam() -> void:
 			if not mi.visible:
 				continue
 			var dir := (b - a) / length
-			var basis := Basis(Quaternion(Vector3.UP, dir)) * Basis.from_scale(Vector3(1.0, length, 1.0))
-			mi.global_transform = Transform3D(basis, (a + b) * 0.5)
+			var beam_basis := Basis(Quaternion(Vector3.UP, dir)) * Basis.from_scale(Vector3(1.0, length, 1.0))
+			mi.global_transform = Transform3D(beam_basis, (a + b) * 0.5)
 
 
 func _beam_segment(radius: float, mat: Material) -> MeshInstance3D:
