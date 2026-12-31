@@ -132,11 +132,13 @@ func _next() -> void:
 func _show_line(speaker: String, text: String) -> void:
 	lines_shown += 1
 	_speaker_color = CHARACTER_COLORS.get(speaker, DEFAULT_COLOR)
-	_name_label.text = speaker
+	# Los dialogos se escriben en espanol; aca se traducen al idioma elegido.
+	var shown_name := tr(speaker)
+	_name_label.text = shown_name
 	_name_label.add_theme_color_override("font_color", _speaker_color)
-	_portrait_letter.text = speaker.substr(0, 1)
+	_portrait_letter.text = shown_name.substr(0, 1)
 	_portrait.queue_redraw()
-	_text.text = text
+	_text.text = tr(text)
 	_visible_chars = 0.0
 	_text.visible_characters = 0
 	_typing = true
@@ -201,7 +203,7 @@ func _show_choices(choices: Array) -> void:
 	_clear_choices()
 	for k in choices.size():
 		var b := Button.new()
-		b.text = "%d.  %s" % [k + 1, choices[k].text]
+		b.text = "%d.  %s" % [k + 1, tr(choices[k].text)]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 16)

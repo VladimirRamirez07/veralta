@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_test_dialogue_data()
 	_world = load(ISLAND).instantiate()
 	_world.cinematics_enabled = false
+	_world.autosave_enabled = false
 	root.add_child(_world)
 	current_scene = _world
 	_run()

@@ -25,6 +25,7 @@ var _hours: int = 0
 func _initialize() -> void:
 	_world = load(ISLAND).instantiate()
 	_world.cinematics_enabled = false
+	_world.autosave_enabled = false
 	root.add_child(_world)
 	current_scene = _world
 	_run()

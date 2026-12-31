@@ -45,6 +45,9 @@ const CRATE_SPOTS: Array[Vector2] = [
 ## El tesoro: "donde el bosque mira al mar, tres pinos y una piedra".
 const TREASURE_SPOT := Vector2(-430.0, 150.0)
 
+## Como se nombra cada ingrediente en "Recoger %s".
+const INGREDIENT_NAMES := {"mushroom": "los hongos", "watercress": "los berros", "mint": "la hierbabuena"}
+
 ## Engranajes del faro de Ulises: arriba de una roca en los llanos (hay que
 ## escalar), en las ruinas del bosque y en un islote frente a la costa.
 const GEAR_GROUND := Vector2(-258.0, 168.0)
@@ -107,8 +110,9 @@ func _spawn_all() -> void:
 	for id in VISTAS:
 		_spawn("vista_" + id, "vista", "sketch", "Dibujar la vista", valid_ground(VISTAS[id]))
 	for item in INGREDIENTS:
-		var p := _spawn("ingredient_" + item, "ingredient", item, "Recoger " + Inventory.definition(item).name.to_lower(), valid_ground(INGREDIENTS[item]))
+		var p := _spawn("ingredient_" + item, "ingredient", item, "Recoger %s", valid_ground(INGREDIENTS[item]))
 		if p:
+			p.prompt_arg = INGREDIENT_NAMES[item]
 			p.requires_flag = "quest_recetas_start"
 			p.locked_prompt = "Una planta silvestre"
 	for k in CRATE_SPOTS.size():

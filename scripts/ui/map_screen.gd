@@ -171,7 +171,7 @@ func _on_map_gui_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	_update_mask()
-	_explored_label.text = "Explorado  %d%%" % roundi(map_data.explored_ratio() * 100.0)
+	_explored_label.text = tr("Explorado  %d%%") % roundi(map_data.explored_ratio() * 100.0)
 	_overlay.queue_redraw()
 
 
@@ -181,7 +181,7 @@ func _update_mask() -> void:
 		return
 	_mask_image.set_data(MapData.GRID, MapData.GRID, false, Image.FORMAT_L8, map_data.revealed)
 	_mask_texture.update(_mask_image)
-	_explored_label.text = "Explorado  %d%%" % roundi(map_data.explored_ratio() * 100.0)
+	_explored_label.text = tr("Explorado  %d%%") % roundi(map_data.explored_ratio() * 100.0)
 
 
 func _resize_sheet() -> void:
@@ -278,7 +278,7 @@ func _type_button(type: int, group: ButtonGroup) -> Button:
 	b.toggle_mode = true
 	b.button_group = group
 	b.focus_mode = Control.FOCUS_NONE
-	b.text = "%d   %s" % [type + 1, MapData.MARKER_NAMES[type]]
+	b.text = "%d   %s" % [type + 1, tr(MapData.MARKER_NAMES[type])]
 	b.custom_minimum_size = Vector2(0, 34)
 	b.add_theme_font_size_override("font_size", 14)
 	b.add_theme_constant_override("h_separation", 6)

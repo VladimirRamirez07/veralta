@@ -140,7 +140,8 @@ func _wait(time: float) -> void:
 func _build_door(id: String, door: Vector3) -> void:
 	var it := Interactable.new()
 	it.name = id.to_pascal_case() + "Door"
-	it.prompt = "Entrar a: " + ROOMS[id].name
+	it.prompt = "Entrar a: %s"
+	it.prompt_arg = ROOMS[id].name
 	it.radius = 2.4
 	# Si alguien esta parado en la puerta, hablarle gana.
 	it.priority = -0.5

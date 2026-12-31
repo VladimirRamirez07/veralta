@@ -44,7 +44,9 @@ func _process(delta: float) -> void:
 	if dist > 0.01:
 		var step := to_player.normalized() * minf(SPEED * delta, dist)
 		global_position += step
-		look_at(Vector3(target.x, global_position.y, target.z), Vector3.UP)
+		# Al llegar encima de Lia, ya no hay hacia donde mirar.
+		if dist - step.length() > 0.05:
+			look_at(Vector3(target.x, global_position.y, target.z), Vector3.UP)
 	_bob += delta * 2.4
 	var ground := IslandData.height_at(global_position.x, global_position.z)
 	global_position.y = ground + 0.9 + sin(_bob) * 0.15

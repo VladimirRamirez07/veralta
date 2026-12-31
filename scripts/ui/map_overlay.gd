@@ -71,7 +71,8 @@ func to_local_point(world: Vector2) -> Vector2:
 	return MapData.world_to_uv(world.x, world.y) * size
 
 
-func _label(font: Font, text: String, at: Vector2, font_size: int) -> void:
+func _label(font: Font, raw_text: String, at: Vector2, font_size: int) -> void:
+	var text := tr(raw_text)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var pos := at - Vector2(width / 2.0, 0)
 	# Contorno de papel para que el nombre se lea sobre las curvas de nivel.

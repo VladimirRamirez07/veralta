@@ -13,11 +13,25 @@ static var _defs: Dictionary = {}
 var items: Dictionary = {}
 
 
-static func definitions(language: String = "es") -> Dictionary:
+static var _translated: Dictionary = {}
+
+
+## Los objetos con nombre y descripcion en el idioma actual. El archivo de
+## datos esta en espanol; el resto sale de las traducciones.
+static func definitions() -> Dictionary:
 	if _defs.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH % language))
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH % "es"))
 		_defs = parsed if parsed is Dictionary else {}
-	return _defs
+	var locale := TranslationServer.get_locale()
+	if not _translated.has(locale):
+		var out := {}
+		for id in _defs:
+			var d: Dictionary = (_defs[id] as Dictionary).duplicate()
+			d.name = TranslationServer.translate(str(d.get("name", id)))
+			d.description = TranslationServer.translate(str(d.get("description", "")))
+			out[id] = d
+		_translated[locale] = out
+	return _translated[locale]
 
 
 static func definition(id: String) -> Dictionary:
