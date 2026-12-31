@@ -232,7 +232,7 @@ func _furnish_taller(root: Node3D, size: Vector3) -> void:
 	# Estantes con rollos de mapas y la mesa de trabajo.
 	_block(root, Vector3(h.x - 0.6, 1.2, 0), Vector3(0.9, 2.4, 4.5), WOOD)
 	for k in 6:
-		_deco(root, Vector3(h.x - 1.1, 0.5 + (k % 3) * 0.75, -1.5 + (k / 3) * 3.0), Vector3(0.12, 0.12, 1.2), PAPER)
+		_deco(root, Vector3(h.x - 1.1, 0.5 + (k % 3) * 0.75, -1.5 + floori(k / 3.0) * 3.0), Vector3(0.12, 0.12, 1.2), PAPER)
 	_block(root, Vector3(-h.x + 1.5, 0.45, 1.0), Vector3(2.0, 0.9, 1.4), WOOD)
 	# Un globo terraqueo hecho a mano.
 	var globe := MeshInstance3D.new()

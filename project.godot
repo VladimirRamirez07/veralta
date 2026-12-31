@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Veralta"
 config/description="Juego 3D de exploracion en mundo abierto hecho en Godot 4 (GDScript)."
-config/version="0.9.0"
+config/version="0.10.0"
 run/main_scene="res://scenes/menu/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.png"
@@ -506,6 +506,10 @@ whistle={
 )]
 }
 
+[internationalization]
+
+locale/fallback="es"
+
 [navigation]
 
 3d/default_cell_size=0.4
@@ -517,7 +521,3 @@ whistle={
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
-
-[internationalization]
-
-locale/fallback="es"

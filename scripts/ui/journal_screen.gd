@@ -145,9 +145,9 @@ func _refresh() -> void:
 func _quest_entries() -> Array:
 	var out := []
 	for id in quests.active_ids():
-		out.append({"title": quests.definitions()[id].title, "id": id, "state": "active"})
+		out.append({"title": QuestLog.definitions()[id].title, "id": id, "state": "active"})
 	for id in quests.done_ids():
-		out.append({"title": quests.definitions()[id].title, "id": id, "state": "done"})
+		out.append({"title": QuestLog.definitions()[id].title, "id": id, "state": "done"})
 	return out
 
 
@@ -221,7 +221,7 @@ func _fill_detail() -> void:
 
 
 func _quest_detail(e: Dictionary) -> void:
-	var def: Dictionary = quests.definitions()[e.id]
+	var def: Dictionary = QuestLog.definitions()[e.id]
 	_detail.add_child(_text(def.title, 24, INK))
 	var kind := "Historia principal" if def.get("kind") == "main" else "Misión secundaria"
 	_detail.add_child(_text("%s  ·  %s" % [tr(kind), def.giver], 13, GOLD))
@@ -370,12 +370,12 @@ func _build() -> void:
 	column.add_child(hint)
 
 
-func _text(text: String, size: int, color: Color, wrap: bool = false) -> Label:
+func _text(text: String, font_size_px: int, color: Color, wrapped: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size_px)
 	l.add_theme_color_override("font_color", color)
-	if wrap:
+	if wrapped:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(480, 0)
 	return l

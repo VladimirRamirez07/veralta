@@ -11,6 +11,8 @@ var map_data: MapData
 @onready var player: Player = $Player
 @onready var terrain: IslandTerrain = $Terrain
 @onready var props: IslandProps = $Props
+@onready var waterfalls: Waterfalls = $Waterfalls
+@onready var grass: GrassField = $Grass
 @onready var zone_tracker: ZoneTracker = $ZoneTracker
 @onready var ocean_guard: OceanGuard = $OceanGuard
 @onready var zone_banner: ZoneBanner = %ZoneBanner
@@ -62,12 +64,13 @@ const ECHO_UPGRADES := {10: "capacity", 20: "radius", 30: "capacity"}
 
 func _ready() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_version_label.text = tr("Veralta  v%s  -  Fase 9") % version
+	_version_label.text = tr("Veralta  v%s  -  Fase 10") % version
 	zone_tracker.zone_entered.connect(zone_banner.show_zone)
 	ocean_guard.returned_to_shore.connect(_on_returned_to_shore)
 	var spawn := IslandData.SPAWN
 	player.teleport(IslandData.ground_point(spawn.x, spawn.z) + Vector3.UP * 0.1, 0.0)
 	ocean_guard.last_safe_position = player.global_position
+	grass.setup(player, terrain, props)
 	map_data = MapData.new()
 	map_explorer.map_data = map_data
 	map_explorer.explore_now()
@@ -332,9 +335,34 @@ func apply_quality() -> void:
 	var env: Environment = $WorldEnvironment.environment
 	$Sun.shadow_enabled = q >= 1
 	$Moon.shadow_enabled = q >= 2
+	# Sombras mas suaves con la calidad alta.
+	$Sun.light_angular_distance = 0.6 if q >= 2 else 0.0
 	get_viewport().msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	get_viewport().scaling_3d_scale = 1.0 if q >= 1 else 0.75
 	env.volumetric_fog_detail_spread = 2.0 if q >= 1 else 3.0
+	# Oclusion ambiental: las esquinas, los pies de los arboles y las casas.
+	env.ssao_enabled = q >= 1
+	env.ssao_radius = 1.4
+	env.ssao_intensity = 1.8
+	env.ssao_power = 1.4
+	env.ssao_detail = 0.6
+	env.ssil_enabled = q >= 2
+	env.ssil_radius = 4.0
+	env.ssil_intensity = 0.6
+	# Resplandor de faroles, linterna, ventanas y el sol en el agua.
+	env.glow_enabled = q >= 1
+	env.glow_intensity = 0.4
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.2
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	# Un poco mas de color y contraste, sin pasarse.
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.04
+	grass.set_quality(q)
+	waterfalls.set_mist_enabled(q >= 1)
 
 
 ## Las herramientas de los miradores cambian lo que Lia puede hacer.

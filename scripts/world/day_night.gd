@@ -3,7 +3,9 @@ extends Node
 ## Ciclo de dia y noche. Un dia completo dura 20 minutos reales: de 06:00 a
 ## 19:00 pasan 13 minutos (una hora del juego por minuto) y la noche, de
 ## 19:00 a 06:00, pasa en 7 minutos. Mueve el sol y la luna, y cambia el cielo,
-## la luz ambiente y la niebla de distancia.
+## la luz ambiente y la niebla de distancia. El cielo es un shader propio
+## (shaders/sky.gdshader) con nubes, estrellas y luna; aqui se le pasan los
+## colores y las direcciones del sol y la luna.
 
 signal hour_changed(hour: int)
 signal night_started
@@ -29,15 +31,20 @@ var time_of_day: float = 9.0
 var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _env: Environment
-var _sky: ProceduralSkyMaterial
+var _sky: ShaderMaterial
+## Dias completos desde que empezo la partida (mueve la fase de la luna).
+var days_passed: int = 0
 var _was_night: bool = false
 var _last_hour: int = -1
 
 # Colores del cielo para el dia, el atardecer y la noche.
-const SKY_TOP := [Color(0.33, 0.53, 0.78), Color(0.33, 0.33, 0.55), Color(0.04, 0.06, 0.13)]
-const SKY_HORIZON := [Color(0.82, 0.83, 0.82), Color(0.95, 0.62, 0.42), Color(0.1, 0.13, 0.22)]
-const FOG_COLOR := [Color(0.78, 0.82, 0.86), Color(0.85, 0.62, 0.5), Color(0.12, 0.15, 0.24)]
-const SUN_COLOR := [Color(1.0, 0.95, 0.86), Color(1.0, 0.62, 0.38)]
+const SKY_TOP := [Color(0.2, 0.43, 0.8), Color(0.32, 0.4, 0.62), Color(0.025, 0.04, 0.1)]
+const SKY_HORIZON := [Color(0.7, 0.82, 0.92), Color(0.98, 0.66, 0.4), Color(0.07, 0.1, 0.18)]
+const SKY_GROUND := [Color(0.26, 0.36, 0.42), Color(0.34, 0.3, 0.3), Color(0.03, 0.04, 0.07)]
+const FOG_COLOR := [Color(0.72, 0.8, 0.88), Color(0.86, 0.68, 0.54), Color(0.08, 0.11, 0.19)]
+const SUN_COLOR := [Color(1.0, 0.95, 0.86), Color(1.0, 0.6, 0.34)]
+## Altura maxima de la luna en grados.
+const MOON_MAX_ELEVATION: float = 46.0
 
 
 func _ready() -> void:
@@ -46,7 +53,7 @@ func _ready() -> void:
 	var world_env: WorldEnvironment = get_node_or_null(environment_path)
 	if world_env:
 		_env = world_env.environment
-		if _env.sky and _env.sky.sky_material is ProceduralSkyMaterial:
+		if _env.sky and _env.sky.sky_material is ShaderMaterial:
 			_sky = _env.sky.sky_material
 	set_time(start_time)
 
@@ -78,7 +85,10 @@ func is_night() -> bool:
 
 
 func set_time(hours: float) -> void:
+	var previous := time_of_day
 	time_of_day = fposmod(hours, 24.0)
+	if hours >= 24.0 and previous > 12.0:
+		days_passed += 1
 	var hour := int(time_of_day)
 	if hour != _last_hour:
 		_last_hour = hour
@@ -126,26 +136,56 @@ func _apply_lighting() -> void:
 	var elevation := sun_elevation_deg()
 	# Que tan cerca del horizonte esta el sol (tonos dorados).
 	var dusk := (1.0 - smoothstep(4.0, 22.0, absf(elevation))) * light
+	var sun_color: Color = SUN_COLOR[0].lerp(SUN_COLOR[1], dusk)
+	var azimuth := sun_azimuth()
 	if _sun:
-		var t := time_of_day
-		var progress := clampf((t - DAY_START) / (NIGHT_START - DAY_START), 0.0, 1.0)
-		var azimuth := deg_to_rad(lerpf(-100.0, 100.0, progress))
 		_sun.rotation = Vector3(-deg_to_rad(maxf(elevation, 2.0)), azimuth, 0.0)
 		_sun.light_energy = light * 1.05
-		_sun.light_color = SUN_COLOR[0].lerp(SUN_COLOR[1], dusk)
+		_sun.light_color = sun_color
 		_sun.visible = light > 0.01
+	var moon_elevation := moon_elevation_deg()
 	if _moon:
-		_moon.light_energy = (1.0 - light) * 0.28
+		_moon.rotation = Vector3(-deg_to_rad(maxf(moon_elevation, 6.0)), -azimuth * 0.7 + PI, 0.0)
+		_moon.light_energy = (1.0 - light) * 0.3
 		_moon.visible = light < 0.99
 	if _env:
-		_env.ambient_light_energy = lerpf(0.14, 0.5, light)
+		_env.ambient_light_energy = lerpf(0.16, 0.55, light)
 		_env.fog_light_color = _blend(FOG_COLOR, light, dusk)
-		_env.fog_density = lerpf(0.0055, 0.0016, light)
+		_env.fog_density = lerpf(0.0055, 0.0009, light)
 	if _sky:
-		_sky.sky_top_color = _blend(SKY_TOP, light, dusk)
-		_sky.sky_horizon_color = _blend(SKY_HORIZON, light, dusk)
-		_sky.ground_horizon_color = _sky.sky_horizon_color
-		_sky.sky_energy_multiplier = lerpf(0.35, 1.0, light)
+		_sky.set_shader_parameter("top_color", _blend(SKY_TOP, light, dusk))
+		_sky.set_shader_parameter("horizon_color", _blend(SKY_HORIZON, light, dusk))
+		_sky.set_shader_parameter("ground_color", _blend(SKY_GROUND, light, dusk))
+		_sky.set_shader_parameter("sun_color", sun_color)
+		_sky.set_shader_parameter("sun_direction", direction_from(elevation, azimuth))
+		_sky.set_shader_parameter("moon_direction", direction_from(moon_elevation, -azimuth * 0.7 + PI))
+		_sky.set_shader_parameter("night", night_factor())
+		_sky.set_shader_parameter("dusk", dusk)
+		_sky.set_shader_parameter("energy", lerpf(0.42, 1.0, light))
+		_sky.set_shader_parameter("moon_phase", moon_phase())
+
+
+## Angulo horizontal del sol: sale por el este y se pone por el oeste.
+func sun_azimuth() -> float:
+	var progress := clampf((time_of_day - DAY_START) / (NIGHT_START - DAY_START), 0.0, 1.0)
+	return deg_to_rad(lerpf(-100.0, 100.0, progress))
+
+
+## Altura de la luna en grados: sale al anochecer y se pone al amanecer.
+func moon_elevation_deg() -> float:
+	var night_len := 24.0 - NIGHT_START + DAY_START
+	var into_night := fposmod(time_of_day - NIGHT_START + 1.0, 24.0)
+	return sin(clampf(into_night / (night_len + 2.0), 0.0, 1.0) * PI) * MOON_MAX_ELEVATION - 4.0
+
+
+## Fase de la luna (0 nueva, 0.5 llena): da una vuelta cada 8 dias del juego.
+func moon_phase() -> float:
+	return fposmod(0.5 + days_passed / 8.0, 1.0) if days_passed > 0 else 0.62
+
+
+## Direccion hacia un astro, desde su altura (grados) y su angulo horizontal.
+static func direction_from(elevation_deg: float, azimuth: float) -> Vector3:
+	return Basis.from_euler(Vector3(-deg_to_rad(elevation_deg), azimuth, 0.0)).z
 
 
 ## Mezcla noche -> dia segun light y le suma el tono del atardecer.

@@ -49,11 +49,11 @@ func refresh() -> void:
 	for slot in buttons:
 		var b: InkButton = buttons[slot]
 		var info: Dictionary = saves.info(slot)
-		var name := tr("Guardado automático") if slot == 0 else tr("Ranura %d") % slot
+		var slot_name := tr("Guardado automático") if slot == 0 else tr("Ranura %d") % slot
 		if slot == _confirm_slot:
-			b.text = tr("¿Sobrescribir la %s? Elige otra vez") % name.to_lower()
+			b.text = tr("¿Sobrescribir la %s? Elige otra vez") % slot_name.to_lower()
 		else:
-			b.text = name
+			b.text = slot_name
 		if info.exists:
 			b.detail = "%s  ·  %s  ·  %s  ·  %s" % [tr(info.chapter), tr(info.zone), saves.format_playtime(info.playtime), saves.format_date(info.saved_at)]
 		else:

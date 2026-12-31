@@ -56,9 +56,9 @@ func _process(_delta: float) -> void:
 	if spawner:
 		_mist_label.visible = spawner.player_in_mist()
 	if player:
-		var show := player.stamina < player.max_stamina - 0.5 or player.is_climbing()
-		_stamina_bar.visible = show
-		_stamina_label.visible = show
+		var show_stamina := player.stamina < player.max_stamina - 0.5 or player.is_climbing()
+		_stamina_bar.visible = show_stamina
+		_stamina_label.visible = show_stamina
 		var r := player.stamina / player.max_stamina
 		_stamina_bar.value = r * 100.0
 		_stamina_fill.bg_color = OIL_LOW if r < 0.25 else STAMINA_COLOR
