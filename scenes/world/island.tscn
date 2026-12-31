@@ -27,53 +27,45 @@
 [ext_resource type="Script" path="res://scripts/story/cutscene_player.gd" id="25_cutscenes"]
 [ext_resource type="Script" path="res://scripts/ui/cinema_overlay.gd" id="26_cinema"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="27_pause"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="28_sky"]
+[ext_resource type="Script" path="res://scripts/world/water_surface.gd" id="29_water"]
+[ext_resource type="Script" path="res://scripts/world/waterfalls.gd" id="30_falls"]
+[ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="31_grass"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.33, 0.53, 0.78, 1)
-sky_horizon_color = Color(0.82, 0.83, 0.82, 1)
-ground_bottom_color = Color(0.18, 0.27, 0.33, 1)
-ground_horizon_color = Color(0.82, 0.83, 0.82, 1)
-sun_angle_max = 20.0
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("28_sky")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
+process_mode = 3
+radiance_size = 3
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
 ambient_light_energy = 0.5
-tonemap_mode = 4
+tonemap_mode = 3
+tonemap_white = 6.0
 fog_enabled = true
-fog_light_color = Color(0.78, 0.82, 0.86, 1)
-fog_density = 0.0016
-fog_sky_affect = 0.35
+fog_light_color = Color(0.74, 0.82, 0.88, 1)
+fog_sun_scatter = 0.2
+fog_density = 0.0009
+fog_aerial_perspective = 0.15
+fog_sky_affect = 0.25
 volumetric_fog_density = 0.0
 volumetric_fog_albedo = Color(0.7, 0.76, 0.86, 1)
 volumetric_fog_length = 90.0
 volumetric_fog_ambient_inject = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_sea"]
-transparency = 1
-albedo_color = Color(0.17, 0.45, 0.58, 0.86)
-roughness = 0.18
-metallic_specular = 0.6
-
 [sub_resource type="PlaneMesh" id="mesh_sea"]
-material = SubResource("mat_sea")
 size = Vector2(4000, 4000)
 
-[sub_resource type="StandardMaterial3D" id="mat_pond"]
-transparency = 1
-albedo_color = Color(0.25, 0.58, 0.66, 0.82)
-roughness = 0.15
-
 [sub_resource type="CylinderMesh" id="mesh_pond"]
-material = SubResource("mat_pond")
 top_radius = 40.0
 bottom_radius = 40.0
-height = 0.2
-radial_segments = 24
+height = 0.02
+radial_segments = 48
 rings = 1
 
 [node name="Island" type="Node3D"]
@@ -109,11 +101,20 @@ script = ExtResource("3_props")
 [node name="Sea" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 mesh = SubResource("mesh_sea")
+script = ExtResource("29_water")
 
 [node name="Pond" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 7, -150)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 6.99, -150)
 cast_shadow = 0
 mesh = SubResource("mesh_pond")
+script = ExtResource("29_water")
+preset = 1
+
+[node name="Waterfalls" type="Node3D" parent="."]
+script = ExtResource("30_falls")
+
+[node name="Grass" type="Node3D" parent="."]
+script = ExtResource("31_grass")
 
 [node name="Player" parent="." instance=ExtResource("7_player")]
 

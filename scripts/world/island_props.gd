@@ -2,8 +2,8 @@ class_name IslandProps
 extends Node3D
 ## Pone los objetos de la isla sobre el terreno: arboles y rocas repartidos por
 ## zona, y los puntos de referencia (pueblo, muelle, faro, miradores, molinos,
-## barcos encallados y el Corazon). Son piezas provisionales low-poly hechas
-## con primitivas; el arte final llega en la Fase 10.
+## barcos encallados y el Corazon). Son piezas low-poly hechas con
+## primitivas; los arboles se mecen con el viento (shaders/foliage.gdshader).
 
 const PALETTE := {
 	"pine": Color(0.24, 0.43, 0.27),
@@ -198,7 +198,7 @@ func _pine_mesh() -> ArrayMesh:
 	_add_cone(st, Vector3(0, 0, 0), 0.28, 0.2, 2.0, 6, PALETTE.trunk)
 	_add_cone(st, Vector3(0, 1.6, 0), 2.1, 0.0, 3.2, 7, PALETTE.pine)
 	_add_cone(st, Vector3(0, 3.4, 0), 1.55, 0.0, 2.6, 7, PALETTE.pine_dark)
-	return _finish(st)
+	return _finish(st, WorldMaterials.foliage())
 
 
 func _round_tree_mesh() -> ArrayMesh:
@@ -206,7 +206,7 @@ func _round_tree_mesh() -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_add_cone(st, Vector3(0, 0, 0), 0.25, 0.18, 2.4, 6, PALETTE.trunk)
 	_add_blob(st, Vector3(0, 3.2, 0), 1.8, PALETTE.leaf)
-	return _finish(st)
+	return _finish(st, WorldMaterials.foliage())
 
 
 func _rock_mesh() -> ArrayMesh:
@@ -216,9 +216,9 @@ func _rock_mesh() -> ArrayMesh:
 	return _finish(st)
 
 
-func _finish(st: SurfaceTool) -> ArrayMesh:
+func _finish(st: SurfaceTool, material: Material = null) -> ArrayMesh:
 	var mesh := st.commit()
-	mesh.surface_set_material(0, _vertex_color_material())
+	mesh.surface_set_material(0, material if material else _vertex_color_material())
 	return mesh
 
 
@@ -281,6 +281,7 @@ func _vertex_color_material() -> StandardMaterial3D:
 	if not _materials.has("_vertex"):
 		var mat := StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
 		mat.roughness = 1.0
 		_materials["_vertex"] = mat
 	return _materials["_vertex"]

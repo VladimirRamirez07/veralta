@@ -123,6 +123,7 @@ static func rock_mesh(size: Vector3, marks: bool) -> ArrayMesh:
 					_add_box(st, center, Vector3(0.28, 0.16, 0.28), MARK_COLOR)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	mat.roughness = 1.0
 	var mesh := st.commit()
 	mesh.surface_set_material(0, mat)

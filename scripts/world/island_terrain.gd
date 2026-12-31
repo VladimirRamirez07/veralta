@@ -22,7 +22,7 @@ const SAND_HEIGHT: float = 2.0
 var cells: int
 var chunk_count: int
 var _heights: PackedFloat32Array
-var _material: StandardMaterial3D
+var _material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -33,9 +33,7 @@ func build() -> void:
 	cells = int(IslandData.SIZE / IslandData.CELL)
 	chunk_count = int(ceil(float(cells) / CHUNK_CELLS))
 	_sample_heights()
-	_material = StandardMaterial3D.new()
-	_material.vertex_color_use_as_albedo = true
-	_material.roughness = 1.0
+	_material = WorldMaterials.terrain()
 	for cz in chunk_count:
 		for cx in chunk_count:
 			_build_chunk(cx, cz)
@@ -50,6 +48,55 @@ func grid_height(i: int, j: int) -> float:
 func grid_to_world(i: int, j: int) -> Vector3:
 	var half := IslandData.SIZE / 2.0
 	return Vector3(-half + i * IslandData.CELL, grid_height(i, j), -half + j * IslandData.CELL)
+
+
+## Altura exacta de la malla en (x, z): la misma cara plana que se dibuja,
+## con la diagonal alternada de cada celda. Mas barata que IslandData.height_at.
+func surface_height(x: float, z: float) -> float:
+	var half := IslandData.SIZE / 2.0
+	var gx := clampf((x + half) / IslandData.CELL, 0.0, cells - 0.001)
+	var gz := clampf((z + half) / IslandData.CELL, 0.0, cells - 0.001)
+	var i := int(gx)
+	var j := int(gz)
+	var fx := gx - i
+	var fz := gz - j
+	var a := grid_height(i, j)
+	var b := grid_height(i + 1, j)
+	var c := grid_height(i, j + 1)
+	var d := grid_height(i + 1, j + 1)
+	if (i + j) % 2 == 0:
+		if fx > fz:
+			return a + (b - a) * fx + (d - b) * fz
+		return a + (d - c) * fx + (c - a) * fz
+	if fx + fz < 1.0:
+		return a + (b - a) * fx + (c - a) * fz
+	return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
+
+
+## Pendiente en grados de la cara de la malla en (x, z).
+func surface_slope_deg(x: float, z: float) -> float:
+	var e := 0.25
+	var hx := surface_height(x + e, z) - surface_height(x - e, z)
+	var hz := surface_height(x, z + e) - surface_height(x, z - e)
+	var n := Vector3(-hx, 2.0 * e, -hz).normalized()
+	return rad_to_deg(acos(clampf(n.y, -1.0, 1.0)))
+
+
+## Color de la hierba en (x, z): la mezcla de los tonos de las zonas cercanas,
+## y hacia lo alto se va mezclando con la roca, igual que el terreno.
+static func grass_color_at(x: float, z: float, h: float) -> Color:
+	var weights := IslandData.zone_weights(x, z)
+	var grass := DEFAULT_GRASS
+	var rock := DEFAULT_ROCK
+	for k in weights.size():
+		var w := weights[k]
+		if w <= 0.0:
+			continue
+		grass = grass.lerp(IslandData.ZONES[k].grass, w)
+		rock = rock.lerp(IslandData.ZONES[k].rock, w)
+	if h > 55.0:
+		grass = grass.lerp(rock, clampf((h - 55.0) / 30.0, 0.0, 1.0))
+	return grass
 
 
 func _sample_heights() -> void:
