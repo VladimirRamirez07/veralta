@@ -44,13 +44,13 @@ func push(title: String, detail: String = "", accent: Color = Color(1.0, 0.8, 0.
 	box.add_theme_constant_override("separation", 1)
 	panel.add_child(box)
 	var t := Label.new()
-	t.text = title
+	t.text = tr(title)
 	t.add_theme_font_size_override("font_size", 13)
 	t.add_theme_color_override("font_color", accent)
 	box.add_child(t)
 	if detail != "":
 		var d := Label.new()
-		d.text = detail
+		d.text = tr(detail)
 		d.add_theme_font_size_override("font_size", 16)
 		d.add_theme_color_override("font_color", PAPER)
 		box.add_child(d)

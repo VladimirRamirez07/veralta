@@ -7,3 +7,16 @@ extends RefCounted
 
 static func state() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+
+
+static func settings() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("Settings")
+
+
+static func saves() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("SaveManager")
+
+
+## Traduce un texto (el espanol es la clave).
+static func t(text: String) -> String:
+	return TranslationServer.translate(text)

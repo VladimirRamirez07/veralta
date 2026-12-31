@@ -160,6 +160,7 @@ func sleep() -> void:
 	cutscenes.overlay.fade_to(0.0, 0.8)
 	player.input_enabled = true
 	gs().set_flag("slept_once")
+	world.autosave(0.0)
 	world.zone_banner.show_message("Amanece", "Dormiste en la posada. La linterna está llena")
 
 
@@ -331,8 +332,8 @@ func show_map() -> void:
 	var ratio: float = world.map_data.explored_ratio()
 	if ratio < MAP_NEEDED:
 		world.dialogue_box.start({"lines": [
-			["Elías", "Todavía tiene muchos huecos (%d%% dibujado). El Corazón necesita ver más de la isla." % int(ratio * 100.0)],
-			["Elías", "Recorre lo que falta y vuelve. Con un %d%% debería bastar." % int(MAP_NEEDED * 100.0)],
+			["Elías", tr("Todavía tiene muchos huecos (%d%% dibujado). El Corazón necesita ver más de la isla.") % int(ratio * 100.0)],
+			["Elías", tr("Recorre lo que falta y vuelve. Con un %d%% debería bastar.") % int(MAP_NEEDED * 100.0)],
 		]})
 		return
 	await ending()

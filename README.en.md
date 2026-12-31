@@ -29,6 +29,8 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | **Core mechanic** | The map draws itself as you explore, and the mist only respects the paths already on it |
 | **World** | A small, dense island with 6 zones: village, forest, waterfalls, coast, plains and peak |
 | **Style** | Stylized low-poly, third-person camera |
+| **Languages** | Spanish and English, switchable from Options |
+| **Saving** | Automatic (when sleeping, lighting a lookout and changing zones) plus 3 manual slots |
 | **Engine** | Godot 4.8 (Forward+, Jolt physics), typed GDScript |
 
 ## Roadmap
@@ -44,7 +46,7 @@ Lía Mora arrives on Veralta Island after a letter from her missing mentor. For 
 | 6 | Quests, journal and inventory | Done |
 | 7 | Swimming, climbing, glider, light puzzles and lookouts | Done |
 | 8 | Full three-act story, interiors and cutscenes | Done |
-| 9 | Menus, saving, options and languages | Pending |
+| 9 | Menus, saving, options and languages | Done |
 | 10 | Final art, music and sound | Pending |
 | 11 | Polish, full README and Releases | Pending |
 

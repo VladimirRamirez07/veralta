@@ -13,6 +13,16 @@ signal interacted(by: Player)
 ## Si dos cosas compiten, gana la de mas prioridad (cada punto vale 2 m).
 ## Las piezas de los acertijos le ganan a Kiko, que suele estar delante.
 @export var priority: float = 0.0
+## Si no esta vacio, el texto se arma como tr(prompt) % tr(prompt_arg):
+## "Hablar con %s" + "Marisol". Asi se traduce la plantilla y el nombre.
+@export var prompt_arg: String = ""
+
+
+## El texto a mostrar, traducido.
+func display_prompt() -> String:
+	if prompt_arg != "":
+		return tr(prompt) % tr(prompt_arg)
+	return tr(prompt)
 
 
 func _ready() -> void:

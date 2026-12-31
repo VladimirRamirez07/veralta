@@ -29,6 +29,8 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | **Mecánica central** | El mapa se dibuja solo mientras exploras, y la bruma solo respeta los caminos que ya están en él |
 | **Mundo** | Una isla pequeña y densa con 6 zonas: pueblo, bosque, cascadas, costa, llanos y pico |
 | **Estilo** | Low-poly estilizado, cámara en tercera persona |
+| **Idiomas** | Español e inglés, se cambia desde Opciones |
+| **Guardado** | Automático (al dormir, al encender un mirador y al cambiar de zona) y 3 ranuras manuales |
 | **Motor** | Godot 4.8 (Forward+, física Jolt), GDScript tipado |
 
 ## Hoja de ruta
@@ -44,7 +46,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido.
 | 6 | Misiones, diario e inventario | Hecha |
 | 7 | Nado, escalada, velero, acertijos de luz y miradores | Hecha |
 | 8 | Historia completa en tres actos, interiores y cinemáticas | Hecha |
-| 9 | Menús, guardado, opciones e idiomas | Pendiente |
+| 9 | Menús, guardado, opciones e idiomas | Hecha |
 | 10 | Arte final, música y sonido | Pendiente |
 | 11 | Pulido, README completo y Releases | Pendiente |
 

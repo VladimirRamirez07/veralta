@@ -33,9 +33,18 @@ var map_data: MapData
 @onready var story: Story = $Story
 @onready var cutscenes: CutscenePlayer = $Cutscenes
 @onready var cinema: CinemaOverlay = %CinemaOverlay
+@onready var pause_menu: PauseMenu = %PauseMenu
 
 ## Las pruebas lo apagan antes de agregar la escena: sin cinematicas.
 @export var cinematics_enabled: bool = true
+## Las pruebas tambien apagan el guardado automatico.
+@export var autosave_enabled: bool = true
+
+signal autosaved
+
+## Segundos jugados en esta partida.
+var playtime: float = 0.0
+var _last_autosave_ms: int = -10000000
 @onready var journal: JournalScreen = %JournalScreen
 @onready var quest_tracker: QuestTracker = %QuestTracker
 @onready var toasts: ToastStack = %ToastStack
@@ -53,7 +62,7 @@ const ECHO_UPGRADES := {10: "capacity", 20: "radius", 30: "capacity"}
 
 func _ready() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_version_label.text = "Veralta  v%s  -  Fase 8" % version
+	_version_label.text = tr("Veralta  v%s  -  Fase 9") % version
 	zone_tracker.zone_entered.connect(zone_banner.show_zone)
 	ocean_guard.returned_to_shore.connect(_on_returned_to_shore)
 	var spawn := IslandData.SPAWN
@@ -83,6 +92,11 @@ func _ready() -> void:
 	dialogue_box.finished.connect(_on_dialogue_finished)
 	Game.state().flag_changed.connect(_on_flag_changed)
 	_setup_progression()
+	var loaded: Dictionary = Game.saves().take_pending()
+	if not loaded.is_empty():
+		restore(loaded)
+	if Game.state().has_flag("kiko_awake"):
+		villagers.kiko.wake()
 	lookouts.setup(villagers.kiko)
 	lookouts.lit.connect(_on_lookout_lit)
 	for id in lookouts.puzzles:
@@ -98,6 +112,13 @@ func _ready() -> void:
 	interiors.entered.connect(func(id: String) -> void: zone_banner.show_message(Interiors.ROOMS[id].name))
 	story.setup(self, cutscenes, interiors, cinematics_enabled)
 	lookouts.lit.connect(story.lookout_lit)
+	if loaded.has("cutscenes_seen"):
+		cutscenes.seen = (loaded.cutscenes_seen as Dictionary).duplicate()
+	zone_tracker.zone_entered.connect(func(_zone: Dictionary, _first: bool) -> void: autosave(45.0))
+	lookouts.lit.connect(func(_id: String) -> void: autosave.call_deferred(0.0))
+	apply_quality()
+	Game.settings().changed.connect(apply_quality)
+	pause_menu.setup(self)
 	_update_night_rules()
 	if cinematics_enabled:
 		story.intro.call_deferred()
@@ -106,6 +127,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not get_tree().paused:
+		playtime += delta
 	_update_night_rules()
 	# Los objetivos de "llegar a un lugar" se revisan con la posicion de Lia.
 	_quest_timer -= delta
@@ -214,6 +237,106 @@ func _apply_reward(_id: String, reward: Dictionary) -> void:
 			map_data.reveal(cos(a) * r, sin(a) * r, 45.0)
 
 
+# --- guardado ---------------------------------------------------------------------------
+
+## En que parte de la historia va la partida.
+func chapter() -> String:
+	var gs := Game.state()
+	if gs.has_flag("game_complete"):
+		return "Después del final"
+	if gs.has_flag("act2_done"):
+		return "Acto 3: El Corazón"
+	if gs.has_flag("act1_done"):
+		return "Acto 2: Los tres miradores"
+	return "Acto 1: La llegada"
+
+
+## Todo lo necesario para retomar la partida.
+func capture() -> Dictionary:
+	var pos := player.global_position
+	var yaw := player.model.rotation.y
+	if interiors.current != "":
+		# Adentro se guarda la puerta de afuera: al cargar, Lia aparece ahi.
+		pos = interiors.outside[interiors.current] + Vector3.UP * 0.1
+		yaw = interiors.outside_facing[interiors.current]
+	elif not player.is_on_floor() or player.is_swimming():
+		pos = ocean_guard.last_safe_position
+	var zone := IslandData.zone_by_id(zone_tracker.current_zone_id)
+	return {
+		"state": Game.state().to_dict(),
+		"player": {"x": pos.x, "y": pos.y, "z": pos.z, "yaw": yaw},
+		"lantern": {"oil": player.lantern.oil, "max_oil": player.lantern.max_oil, "radius": player.lantern.light_radius},
+		"time_of_day": day_night.time_of_day,
+		"playtime": playtime,
+		"inventory": inventory.to_dict(),
+		"quests": quests.to_dict(),
+		"map": map_data.to_dict(),
+		"zones_visited": zone_tracker.visited.keys(),
+		"zone_id": zone_tracker.current_zone_id,
+		"zone_name": zone.get("name", "Isla Veralta"),
+		"map_ratio": map_data.explored_ratio(),
+		"chapter": chapter(),
+		"cutscenes_seen": cutscenes.seen.duplicate(),
+	}
+
+
+## Aplica una partida guardada (las banderas ya estan en GameState).
+func restore(data: Dictionary) -> void:
+	inventory.from_dict(data.get("inventory", {}))
+	for id in inventory.items.keys():
+		inventory.items[id] = int(inventory.items[id])
+	var q: Dictionary = data.get("quests", {})
+	quests.from_dict(q)
+	for id in quests.progress:
+		quests.progress[id].step = int(quests.progress[id].get("step", 0))
+	map_data.from_dict(data.get("map", {}))
+	zone_tracker.visited.clear()
+	for z in data.get("zones_visited", []):
+		zone_tracker.visited[str(z)] = true
+	zone_tracker.current_zone_id = str(data.get("zone_id", ""))
+	playtime = float(data.get("playtime", 0.0))
+	day_night.set_time(float(data.get("time_of_day", 8.0)))
+	var lamp: Dictionary = data.get("lantern", {})
+	player.lantern.max_oil = float(lamp.get("max_oil", player.lantern.max_oil))
+	player.lantern.light_radius = float(lamp.get("radius", player.lantern.light_radius))
+	player.lantern.oil = clampf(float(lamp.get("oil", player.lantern.max_oil)), 0.0, player.lantern.max_oil)
+	var p: Dictionary = data.get("player", {})
+	if p.has("x"):
+		var at := Vector3(float(p.x), float(p.y), float(p.z))
+		player.teleport(at + Vector3.UP * 0.1, float(p.get("yaw", 0.0)))
+		ocean_guard.last_safe_position = at
+	quest_tracker.refresh()
+
+
+## Guarda en una ranura.
+func save_to(slot: int) -> bool:
+	return Game.saves().write(slot, capture())
+
+
+## Guardado automatico, como mucho una vez cada min_gap segundos.
+func autosave(min_gap: float = 0.0) -> void:
+	if not autosave_enabled or cutscenes.is_playing or interiors.busy:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_autosave_ms < int(min_gap * 1000.0):
+		return
+	_last_autosave_ms = now
+	if save_to(Game.saves().AUTO_SLOT):
+		toasts.push(tr("Partida guardada"), "", Color(0.75, 0.85, 0.95))
+		autosaved.emit()
+
+
+## Calidad grafica segun las opciones.
+func apply_quality() -> void:
+	var q: int = Game.settings().quality
+	var env: Environment = $WorldEnvironment.environment
+	$Sun.shadow_enabled = q >= 1
+	$Moon.shadow_enabled = q >= 2
+	get_viewport().msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
+	get_viewport().scaling_3d_scale = 1.0 if q >= 1 else 0.75
+	env.volumetric_fog_detail_spread = 2.0 if q >= 1 else 3.0
+
+
 ## Las herramientas de los miradores cambian lo que Lia puede hacer.
 func _sync_tools() -> void:
 	player.can_climb = inventory.has("gloves")
@@ -233,7 +356,7 @@ func _on_lookout_lit(id: String) -> void:
 	if not inventory.has(tool):
 		inventory.add(tool)
 	var msg: Array = TOOL_MESSAGES[tool]
-	zone_banner.show_message("%s encendido" % LookoutData.LOOKOUTS[id].name, "Obtuviste: %s. %s" % msg)
+	zone_banner.show_message(tr("%s encendido") % tr(LookoutData.LOOKOUTS[id].name), tr("Obtuviste: %s. %s") % [tr(msg[0]), tr(msg[1])])
 	quests.evaluate(player.global_position)
 
 
@@ -261,21 +384,26 @@ func _update_night_rules() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Esc (Start) abre la pausa cuando no hay otra ventana abierta.
+	if event.is_action_pressed("pause") and not Game.state().ui_busy and not cutscenes.is_playing and not interiors.busy:
+		pause_menu.open()
+		get_viewport().set_input_as_handled()
+		return
 	# El silbato de Beto llama a Kiko.
 	if event.is_action_pressed("whistle") and inventory.has("whistle") and villagers.kiko.is_awake and not Game.state().ui_busy:
 		villagers.kiko.catch_up()
-		toasts.push("Silbato", "Kiko viene corriendo", Color(0.5, 0.95, 0.95))
+		toasts.push(tr("Silbato"), tr("Kiko viene corriendo"), Color(0.5, 0.95, 0.95))
 		return
 	# Atajo de prueba: T adelanta una hora (solo en compilaciones de desarrollo).
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_T:
 		day_night.set_time(day_night.time_of_day + 1.0)
-		zone_banner.show_message("Hora: " + day_night.clock_text(), "Atajo de prueba")
+		zone_banner.show_message(tr("Hora: %s") % day_night.clock_text(), tr("Atajo de prueba"))
 
 
 func _on_focus_changed(target: Interactable) -> void:
 	interact_prompt.visible = target != null
 	if target:
-		interact_prompt.text = "E   " + target.prompt
+		interact_prompt.text = "E   " + target.display_prompt()
 
 
 func _on_talk_requested(who: Node3D) -> void:

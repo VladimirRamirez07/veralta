@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/story/story.gd" id="24_story"]
 [ext_resource type="Script" path="res://scripts/story/cutscene_player.gd" id="25_cutscenes"]
 [ext_resource type="Script" path="res://scripts/ui/cinema_overlay.gd" id="26_cinema"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="27_pause"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.33, 0.53, 0.78, 1)
@@ -183,7 +184,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 15
-text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    E: interactuar    F: linterna    M: mapa    J: diario    Rueda: zoom    Esc: soltar el ratón"
+text = "Clic: capturar el ratón    WASD: moverse    Shift: correr    Espacio: saltar    E: interactuar    F: linterna    M: mapa    J: diario    Rueda: zoom    Esc: pausa"
 
 [node name="StatusHud" type="Control" parent="HUD"]
 unique_name_in_owner = true
@@ -330,3 +331,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("26_cinema")
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="PauseMenu" type="Control" parent="PauseLayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("27_pause")

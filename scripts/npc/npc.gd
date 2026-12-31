@@ -59,7 +59,8 @@ func _ready() -> void:
 	_agent.radius = 0.35
 	add_child(_agent)
 	_interactable = Interactable.new()
-	_interactable.prompt = "Hablar con " + display_name
+	_interactable.prompt = "Hablar con %s"
+	_interactable.prompt_arg = display_name
 	_interactable.position = Vector3(0, 1.0, 0)
 	_interactable.interacted.connect(func(_by: Player) -> void: talk_requested.emit(self))
 	add_child(_interactable)

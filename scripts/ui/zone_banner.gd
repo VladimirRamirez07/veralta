@@ -19,13 +19,13 @@ func _ready() -> void:
 func show_zone(zone: Dictionary, first_visit: bool) -> void:
 	var subtitle: String = zone.get("subtitle", "")
 	if first_visit:
-		subtitle = "Nueva zona  ·  " + subtitle
-	show_message(zone.get("name", ""), subtitle)
+		subtitle = tr("Nueva zona  ·  %s") % tr(subtitle)
+	show_message(tr(zone.get("name", "")), subtitle)
 
 
 func show_message(title: String, subtitle: String = "") -> void:
-	_title.text = title
-	_subtitle.text = subtitle
+	_title.text = tr(title)
+	_subtitle.text = tr(subtitle)
 	_subtitle.visible = subtitle != ""
 	if _tween and _tween.is_valid():
 		_tween.kill()

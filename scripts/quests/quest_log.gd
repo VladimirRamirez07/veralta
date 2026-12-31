@@ -29,11 +29,27 @@ var _state: Node
 var _rewards: Callable
 
 
-static func definitions(language: String = "es") -> Dictionary:
+static var _translated: Dictionary = {}
+
+
+## Las misiones con sus textos en el idioma actual (los datos estan en espanol).
+static func definitions() -> Dictionary:
 	if _defs.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH % language))
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH % "es"))
 		_defs = parsed if parsed is Dictionary else {}
-	return _defs
+	var locale := TranslationServer.get_locale()
+	if not _translated.has(locale):
+		var out := {}
+		for id in _defs:
+			var d: Dictionary = (_defs[id] as Dictionary).duplicate(true)
+			for key in ["title", "description", "giver"]:
+				if d.has(key):
+					d[key] = TranslationServer.translate(str(d[key]))
+			for obj in d.get("objectives", []):
+				obj.text = TranslationServer.translate(str(obj.text))
+			out[id] = d
+		_translated[locale] = out
+	return _translated[locale]
 
 
 ## rewards: funcion que recibe (id, reward) para aplicar premios que no son

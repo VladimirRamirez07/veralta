@@ -48,10 +48,27 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _frames == 120:
+	if _frames == 60:
+		_check_menu()
+		# Despues del menu, la isla (sin cinematicas ni guardado automatico).
+		_scene.queue_free()
+		_scene = load("res://scenes/world/island.tscn").instantiate()
+		_scene.cinematics_enabled = false
+		_scene.autosave_enabled = false
+		root.add_child(_scene)
+		current_scene = _scene
+	if _frames == 180:
 		_check_running_scene()
 		_finish()
 	return false
+
+
+## La escena inicial es el menu principal, con sus botones.
+func _check_menu() -> void:
+	var path := str(ProjectSettings.get_setting("application/run/main_scene"))
+	_expect(path.ends_with("main_menu.tscn"), "La escena inicial es el menu principal")
+	_expect(is_instance_valid(_scene) and _scene.is_inside_tree(), "El menu sigue activo despues de 60 cuadros")
+	_expect(_scene.get("new_button") != null, "El menu tiene el boton de nueva partida")
 
 
 func _check_project() -> void:
@@ -85,13 +102,13 @@ func _check_input() -> void:
 
 
 func _check_running_scene() -> void:
-	_expect(is_instance_valid(_scene) and _scene.is_inside_tree(), "La escena sigue activa despues de 120 cuadros")
+	_expect(is_instance_valid(_scene) and _scene.is_inside_tree(), "La isla sigue activa")
 	var label: Label = _scene.get_node_or_null("%VersionLabel")
 	_expect(label != null, "La escena tiene la etiqueta de version")
 	if label:
 		var version := str(ProjectSettings.get_setting("application/config/version"))
 		_expect(label.text.contains(version), "La etiqueta muestra la version %s" % version)
-	_expect(_scene.get_node_or_null("Player") is Player, "La escena principal tiene a Lia")
+	_expect(_scene.get_node_or_null("Player") is Player, "La isla tiene a Lia")
 	var camera := _scene.get_viewport().get_camera_3d()
 	_expect(camera != null, "Hay una camara activa")
 

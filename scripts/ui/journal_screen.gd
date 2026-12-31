@@ -167,7 +167,7 @@ func _page_entries() -> Array:
 	var found := inventory.count("elias_page")
 	var out := []
 	for k in _pages.size():
-		out.append({"title": "Página %d" % (k + 1) if k < found else "Página sin encontrar", "index": k, "found": k < found})
+		out.append({"title": tr("Página %d") % (k + 1) if k < found else tr("Página sin encontrar"), "index": k, "found": k < found})
 	return out
 
 
@@ -176,7 +176,7 @@ func _collection_entries() -> Array:
 	for id in ["elias_page", "echo", "sketch"]:
 		var def := Inventory.definition(id)
 		out.append({"title": "%s   %d / %d" % [def.name, inventory.count(id), int(def.total)], "id": id})
-	out.append({"title": "Mapa explorado   %d%%" % roundi(map_data.explored_ratio() * 100.0), "id": "map"})
+	out.append({"title": tr("Mapa explorado   %d%%") % roundi(map_data.explored_ratio() * 100.0), "id": "map"})
 	return out
 
 
@@ -224,7 +224,7 @@ func _quest_detail(e: Dictionary) -> void:
 	var def: Dictionary = quests.definitions()[e.id]
 	_detail.add_child(_text(def.title, 24, INK))
 	var kind := "Historia principal" if def.get("kind") == "main" else "Misión secundaria"
-	_detail.add_child(_text("%s  ·  %s" % [kind, def.giver], 13, GOLD))
+	_detail.add_child(_text("%s  ·  %s" % [tr(kind), def.giver], 13, GOLD))
 	_detail.add_child(_text(def.description, 15, INK_SOFT, true))
 	_detail.add_child(_rule())
 	var step := quests.step(e.id)
@@ -263,9 +263,9 @@ func _page_detail(e: Dictionary) -> void:
 		_detail.add_child(_text("Página sin encontrar", 22, INK_SOFT))
 		_detail.add_child(_text("Elías dejó hojas de su libreta por toda la isla.", 15, INK_SOFT, true))
 		return
-	_detail.add_child(_text("Página %d" % (e.index + 1), 22, INK))
+	_detail.add_child(_text(tr("Página %d") % (e.index + 1), 22, INK))
 	_detail.add_child(_rule())
-	_detail.add_child(_text(str(_pages[e.index]), 16, INK, true))
+	_detail.add_child(_text(tr(str(_pages[e.index])), 16, INK, true))
 
 
 func _collection_detail(e: Dictionary) -> void:
@@ -279,7 +279,7 @@ func _collection_detail(e: Dictionary) -> void:
 	if e.id == "echo":
 		var n := inventory.count("echo")
 		var next := (floori(n / 10.0) + 1) * 10
-		_detail.add_child(_text("Próxima mejora de la linterna: %d Ecos" % next if n < 30 else "La linterna ya tiene todas sus mejoras.", 15, GOLD, true))
+		_detail.add_child(_text(tr("Próxima mejora de la linterna: %d Ecos") % next if n < 30 else tr("La linterna ya tiene todas sus mejoras."), 15, GOLD, true))
 
 
 func _track(e: Dictionary) -> void:

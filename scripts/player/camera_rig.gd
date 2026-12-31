@@ -85,8 +85,8 @@ func _focus_point() -> Vector3:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := (event as InputEventMouseMotion).relative
-		var y_sign := 1.0 if invert_y else -1.0
-		rotate_view(-motion.x * mouse_sensitivity, y_sign * motion.y * mouse_sensitivity)
+		var k := mouse_sensitivity * _user_sensitivity()
+		rotate_view(_x_sign() * motion.x * k, _y_sign() * motion.y * k)
 	elif event is InputEventMouseButton and event.pressed:
 		var button := (event as InputEventMouseButton).button_index
 		if button == MOUSE_BUTTON_WHEEL_UP:
@@ -95,15 +95,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			zoom(1.0)
 		elif button == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("pause") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Opciones del jugador (sensibilidad e invertir ejes).
+func _user_sensitivity() -> float:
+	return float(Game.settings().sensitivity)
+
+
+func _x_sign() -> float:
+	return 1.0 if Game.settings().invert_x else -1.0
+
+
+func _y_sign() -> float:
+	return 1.0 if (invert_y != bool(Game.settings().invert_y)) else -1.0
 
 
 func _process(delta: float) -> void:
 	var stick := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	if stick.length() > 0.0:
-		var y_sign := 1.0 if invert_y else -1.0
-		rotate_view(-stick.x * stick_speed * delta, y_sign * stick.y * stick_speed * delta)
+		var k := stick_speed * _user_sensitivity() * delta
+		rotate_view(_x_sign() * stick.x * k, _y_sign() * stick.y * k)
 	spring_arm.spring_length = lerpf(spring_arm.spring_length, _target_distance, minf(zoom_smoothing * delta, 1.0))
 	if _target:
 		var weight := minf(follow_smoothing * delta, 1.0)

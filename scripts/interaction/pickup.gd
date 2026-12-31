@@ -15,6 +15,8 @@ signal picked(pickup: Pickup)
 ## Bandera necesaria para poder recogerlo (vacio = siempre).
 @export var requires_flag: String = ""
 @export var locked_prompt: String = ""
+## Nombre que completa prompt_text ("Recoger %s"), si hace falta.
+@export var prompt_arg: String = ""
 
 var interactable: Interactable
 var _visual: Node3D
@@ -39,7 +41,9 @@ func available() -> bool:
 
 
 func refresh_prompt() -> void:
-	interactable.prompt = prompt_text if available() or locked_prompt == "" else locked_prompt
+	var open := available() or locked_prompt == ""
+	interactable.prompt = prompt_text if open else locked_prompt
+	interactable.prompt_arg = prompt_arg if open else ""
 
 
 func _on_interacted(_by: Player) -> void:
