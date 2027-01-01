@@ -36,6 +36,7 @@ var map_data: MapData
 @onready var cutscenes: CutscenePlayer = $Cutscenes
 @onready var cinema: CinemaOverlay = %CinemaOverlay
 @onready var pause_menu: PauseMenu = %PauseMenu
+@onready var dialogue_camera: DialogueCamera = $DialogueCamera
 
 ## Las pruebas lo apagan antes de agregar la escena: sin cinematicas.
 @export var cinematics_enabled: bool = true
@@ -93,6 +94,7 @@ func _ready() -> void:
 	interactor.focus_changed.connect(_on_focus_changed)
 	dialogue_box.started.connect(_on_dialogue_started)
 	dialogue_box.finished.connect(_on_dialogue_finished)
+	dialogue_box.line_shown.connect(dialogue_camera.focus_speaker)
 	Game.state().flag_changed.connect(_on_flag_changed)
 	_setup_progression()
 	var loaded: Dictionary = Game.saves().take_pending()
@@ -118,6 +120,7 @@ func _ready() -> void:
 	if loaded.has("cutscenes_seen"):
 		cutscenes.seen = (loaded.cutscenes_seen as Dictionary).duplicate()
 	zone_tracker.zone_entered.connect(func(_zone: Dictionary, _first: bool) -> void: autosave(45.0))
+	zone_tracker.zone_entered.connect(_on_zone_discovered)
 	lookouts.lit.connect(func(_id: String) -> void: autosave.call_deferred(0.0))
 	apply_quality()
 	Game.settings().changed.connect(apply_quality)
@@ -428,6 +431,42 @@ func _unhandled_input(event: InputEvent) -> void:
 		zone_banner.show_message(tr("Hora: %s") % day_night.clock_text(), tr("Atajo de prueba"))
 
 
+## La primera vez que Lia llega a una zona, la camara se eleva y muestra el
+## lugar mientras ella lo mira. Esc la salta.
+func _on_zone_discovered(zone: Dictionary, first: bool) -> void:
+	if not first or not cinematics_enabled or zone.get("id", "") == "puerto_niebla":
+		return
+	if cutscenes.is_playing or dialogue_box.is_active or Game.state().ui_busy or interiors.busy:
+		return
+	if player.mode != Player.Mode.GROUND or not player.is_on_floor():
+		return
+	cutscenes.play("zone_" + String(zone.id), discovery_steps(zone))
+
+
+## Pasos de la cinematica de descubrir una zona.
+func discovery_steps(zone: Dictionary) -> Array:
+	var c: Vector2 = zone.center
+	var lia := player.global_position
+	var target := Vector3(c.x, IslandData.height_at(c.x, c.y), c.y)
+	var dir := target - lia
+	dir.y = 0.0
+	if dir.length() < 4.0:
+		# Ya esta en el centro: mira hacia donde iba.
+		var yaw := player.model.rotation.y
+		dir = Vector3(-sin(yaw), 0.0, -cos(yaw))
+	dir = dir.normalized()
+	var side := dir.cross(Vector3.UP).normalized()
+	var look_far := lia + dir * 30.0 + Vector3.UP * 3.0
+	var model: Node = player.model
+	return [
+		{"call": func() -> void: model.set("look_override", look_far)},
+		{"move": [lia - dir * 4.5 + side * 1.6 + Vector3.UP * 2.2, lia + dir * 8.0 + Vector3.UP * 1.6, 1.4]},
+		{"move": [lia - dir * 2.5 + side * 5.0 + Vector3.UP * 6.5, look_far, 2.6]},
+		{"wait": 0.6},
+		{"call": func() -> void: model.set("look_override", null)},
+	]
+
+
 func _on_focus_changed(target: Interactable) -> void:
 	interact_prompt.visible = target != null
 	if target:
@@ -436,7 +475,8 @@ func _on_focus_changed(target: Interactable) -> void:
 
 func _on_talk_requested(who: Node3D) -> void:
 	var id: String = who.id if who is Npc else "kiko"
-	var convo := DialogueLibrary.pick(id, day_night.is_night())
+	var speaker: String = (who as Npc).display_name if who is Npc else ""
+	var convo := DialogueLibrary.pick(id, day_night.is_night(), day_night.time_of_day, speaker, day_night.days_passed)
 	if convo.is_empty():
 		return
 	talking_to = who
@@ -454,6 +494,12 @@ func _on_dialogue_started() -> void:
 	player.input_enabled = false
 	player.lantern.input_enabled = false
 	interact_prompt.visible = false
+	player.model.set("talking", true)
+	# Conversando con alguien: plano de cine con franjas.
+	if talking_to and cinematics_enabled:
+		dialogue_camera.begin(player, talking_to)
+		cinema.show_bars(true, 0.5, false)
+		dialogue_box.position.y = -CinemaOverlay.BAR_HEIGHT
 
 
 var _hud_visibility: Dictionary = {}
@@ -479,6 +525,11 @@ func _on_dialogue_finished() -> void:
 		return
 	player.input_enabled = true
 	player.lantern.input_enabled = true
+	player.model.set("talking", false)
+	if dialogue_camera.active:
+		dialogue_camera.end()
+		cinema.show_bars(false)
+		dialogue_box.position.y = 0.0
 	if talking_to is Npc:
 		(talking_to as Npc).end_talk()
 	talking_to = null

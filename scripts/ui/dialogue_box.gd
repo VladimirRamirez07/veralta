@@ -7,6 +7,8 @@ extends Control
 ## arriba/abajo y E.
 
 signal started
+## Se muestra una linea nueva (con el nombre de quien habla, sin traducir).
+signal line_shown(speaker: String)
 signal finished
 signal choice_made(index: int)
 
@@ -111,7 +113,15 @@ func choose(index: int) -> void:
 	_choices_shown = false
 	_clear_choices()
 	_queue = (choice.get("lines", []) as Array).duplicate()
-	_queue.append_array(_convo.get("after", []))
+	if choice.get("again", false):
+		# Temas de charla: despues de contestar se vuelve al menu, sin el tema
+		# que ya se eligio.
+		var rest := choices.duplicate()
+		rest.remove_at(index)
+		_convo["choices"] = rest
+		_convo.erase("_chosen")
+	else:
+		_queue.append_array(_convo.get("after", []))
 	choice_made.emit(index)
 	_next()
 
@@ -131,6 +141,7 @@ func _next() -> void:
 
 func _show_line(speaker: String, text: String) -> void:
 	lines_shown += 1
+	line_shown.emit(speaker)
 	_speaker_color = CHARACTER_COLORS.get(speaker, DEFAULT_COLOR)
 	# Los dialogos se escriben en espanol; aca se traducen al idioma elegido.
 	var shown_name := tr(speaker)

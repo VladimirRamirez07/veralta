@@ -91,6 +91,28 @@ func _test_coverage() -> void:
 				check.call(str(choice.text))
 				for line in choice.get("lines", []):
 					check.call(str(line[1]))
+	var talk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/npc_talk_es.json"))
+	for key in talk.hub:
+		check.call(str(talk.hub[key]))
+	for entry in talk.town.news:
+		check.call(str(entry.text))
+	for text in talk.town.chatter:
+		check.call(str(text))
+	for who in talk:
+		if who == "hub" or who == "town":
+			continue
+		var person: Dictionary = talk[who]
+		for slot in person.greet:
+			for text in person.greet[slot]:
+				check.call(str(text))
+		for part in person.about:
+			for text in part:
+				check.call(str(text))
+		for entry in person.news:
+			check.call(str(entry.text))
+		for key in ["again", "barks", "chatter", "bye"]:
+			for text in person[key]:
+				check.call(str(text))
 	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items_es.json"))
 	for id in items:
 		check.call(str(items[id].name))

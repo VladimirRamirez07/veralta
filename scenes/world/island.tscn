@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://scripts/world/water_surface.gd" id="29_water"]
 [ext_resource type="Script" path="res://scripts/world/waterfalls.gd" id="30_falls"]
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="31_grass"]
+[ext_resource type="Script" path="res://scripts/story/dialogue_camera.gd" id="32_dcam"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("28_sky")
@@ -115,6 +116,9 @@ script = ExtResource("30_falls")
 
 [node name="Grass" type="Node3D" parent="."]
 script = ExtResource("31_grass")
+
+[node name="DialogueCamera" type="Node3D" parent="."]
+script = ExtResource("32_dcam")
 
 [node name="Player" parent="." instance=ExtResource("7_player")]
 

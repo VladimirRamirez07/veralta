@@ -3,6 +3,8 @@ extends Node
 ## Busca lo interactuable mas cercano delante de Lia y lo activa con E.
 
 signal focus_changed(target: Interactable)
+## Lia uso algo (para la animacion de tocar o recoger).
+signal used(target: Interactable)
 
 ## Que tan de frente tiene que estar (producto punto con la mirada).
 const FACING_MIN: float = 0.1
@@ -53,4 +55,6 @@ func find_best() -> Interactable:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and focused and player.input_enabled and not Game.state().ui_busy:
 		get_viewport().set_input_as_handled()
-		focused.interact(player)
+		var target := focused
+		used.emit(target)
+		target.interact(player)
