@@ -40,6 +40,32 @@ static func splash() -> ShaderMaterial:
 	})
 
 
+## Construcciones hechas con MeshKit (casas, muelle, muebles).
+static func props() -> ShaderMaterial:
+	return _shader_material("props", "res://shaders/props.gdshader", {
+		"detail_noise": detail_noise(),
+	})
+
+
+## Vidrio de las ventanas; cada casa enciende el suyo con "lit".
+static func window() -> ShaderMaterial:
+	return _shader_material("window", "res://shaders/window.gdshader", {})
+
+
+## Vidrio de los faroles de pared (todos se encienden juntos de noche).
+static func lantern_glass() -> StandardMaterial3D:
+	if _cache.has("lantern_glass"):
+		return _cache.lantern_glass
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.86, 0.6)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.7, 0.36)
+	mat.emission_energy_multiplier = 0.2
+	mat.roughness = 0.3
+	_cache.lantern_glass = mat
+	return mat
+
+
 ## Ruido suave para las manchas del terreno.
 static func detail_noise() -> NoiseTexture2D:
 	if _cache.has("detail_noise"):
