@@ -108,9 +108,11 @@ func _test_model() -> void:
 	await _frames(5)
 	var knee := model.skeleton.find_bone("LeftLowerLeg")
 	var a := model.skeleton.get_bone_pose_rotation(knee)
-	await _frames(12)
-	var b := model.skeleton.get_bone_pose_rotation(knee)
-	_expect(a.angle_to(b) > 0.02, "Al caminar las piernas se mueven")
+	var most := 0.0
+	for i in 30:
+		await process_frame
+		most = maxf(most, a.angle_to(model.skeleton.get_bone_pose_rotation(knee)))
+	_expect(most > 0.05, "Al caminar las piernas se mueven (%.3f)" % most)
 	await _frames(30)
 	_expect(absf(float(model.animation_tree.get("parameters/locomotion/blend_position")) - CharacterModel.gait_position(1.6)) < 0.05, "La mezcla del suelo sigue la velocidad")
 	_expect(CharacterModel.gait_position(1.3) == 1.0, "A paso de paseo solo camina")
