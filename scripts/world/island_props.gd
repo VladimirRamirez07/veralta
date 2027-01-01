@@ -645,12 +645,12 @@ func _build_village_details(plaza: Node3D) -> void:
 	plaza.add_child(mi)
 
 
-func _collide(body: StaticBody3D, center: Vector3, dims: Vector3, basis: Basis) -> void:
+func _collide(body: StaticBody3D, center: Vector3, dims: Vector3, shape_basis: Basis) -> void:
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = dims
 	shape.shape = box
-	shape.transform = Transform3D(basis, center)
+	shape.transform = Transform3D(shape_basis, center)
 	body.add_child(shape)
 
 

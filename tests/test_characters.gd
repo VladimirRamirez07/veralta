@@ -200,8 +200,8 @@ func _test_villagers() -> void:
 	var villagers: Villagers = _world.villagers
 	var with_model := 0
 	for npc in villagers.npcs.values():
-		var character := FigureBuilder.character_of((npc as Npc)._body)
-		if character and character.skeleton:
+		var npc_model := FigureBuilder.character_of((npc as Npc)._body)
+		if npc_model and npc_model.skeleton:
 			with_model += 1
 	_expect(with_model == villagers.npcs.size(), "Cada habitante tiene su personaje (%d de %d)" % [with_model, villagers.npcs.size()])
 	var marisol: Npc = villagers.npcs.get("marisol")

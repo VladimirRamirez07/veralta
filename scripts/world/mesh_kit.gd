@@ -149,7 +149,7 @@ func ring(xform: Transform3D, radius: float, thickness: float, segments: int, co
 	for k in segments:
 		var a := TAU * (k + 0.5) / segments
 		var col: Color = color
-		if alt_color != null and (k * 4 / segments) % 2 == 1:
+		if alt_color != null and int(k * 4.0 / segments) % 2 == 1:
 			col = alt_color
 		var seg_len := TAU * radius / segments + thickness * 0.3
 		var t := xform * Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * radius, 0, sin(a) * radius))

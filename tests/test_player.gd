@@ -27,7 +27,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _frames(20)
-	await _test_spawn()
+	_test_spawn()
 	await _test_walk_and_sprint()
 	await _test_stop()
 	await _test_jump_heights()

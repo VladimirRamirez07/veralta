@@ -41,7 +41,7 @@ func _run() -> void:
 	_world.day_night.frozen = true
 	_world.day_night.set_time(10.0)
 	await _test_swimming()
-	await _test_ocean_current()
+	_test_ocean_current()
 	await _test_climbing()
 	await _test_gliding()
 	await _test_lookouts()

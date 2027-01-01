@@ -102,20 +102,20 @@ func stream(path: String) -> AudioStream:
 	return _streams[path]
 
 
-func sfx_path(name: String) -> String:
-	var file := name
-	if VARIANTS.has(name):
-		file = "%s_%d" % [name, _rng.randi_range(0, int(VARIANTS[name]) - 1)]
+func sfx_path(id: String) -> String:
+	var file := id
+	if VARIANTS.has(id):
+		file = "%s_%d" % [id, _rng.randi_range(0, int(VARIANTS[id]) - 1)]
 	return SFX_DIR + file + ".ogg"
 
 
 ## Reproduce un efecto. at = posicion en el mundo (Vector3) o null para
 ## escucharlo sin direccion. pitch_jitter varia un poco la altura.
-func play_sfx(name: String, at: Variant = null, volume_db: float = 0.0, pitch_jitter: float = 0.06, bus: String = "Effects") -> Node:
-	var s := stream(sfx_path(name))
+func play_sfx(id: String, at: Variant = null, volume_db: float = 0.0, pitch_jitter: float = 0.06, bus: String = "Effects") -> Node:
+	var s := stream(sfx_path(id))
 	if s == null:
 		return null
-	_remember(name)
+	_remember(id)
 	if silent:
 		return null
 	var pitch := 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
@@ -146,8 +146,8 @@ func play_sfx(name: String, at: Variant = null, volume_db: float = 0.0, pitch_ji
 
 
 ## Sonido de la interfaz (sin variar la altura).
-func play_ui(name: String, volume_db: float = 0.0) -> void:
-	play_sfx(name, null, volume_db, 0.0, "UI")
+func play_ui(id: String, volume_db: float = 0.0) -> void:
+	play_sfx(id, null, volume_db, 0.0, "UI")
 
 
 # --- musica -------------------------------------------------------------------------
@@ -178,11 +178,11 @@ func stop_music(fade_time: float = 2.0) -> void:
 
 
 ## Remate corto (descubrir, mision, mirador, dormir): baja la musica mientras suena.
-func stinger(name: String) -> void:
-	var s := stream(MUSIC_DIR + name + ".ogg")
+func stinger(id: String) -> void:
+	var s := stream(MUSIC_DIR + id + ".ogg")
 	if s == null:
 		return
-	_remember(name)
+	_remember(id)
 	_stinger_player.stream = s
 	_stinger_player.volume_db = -1.0
 	_set_duck(1.0, 0.4)
@@ -234,37 +234,37 @@ func _fade_player(index: int, target_db: float, time: float, stop_after: bool) -
 # --- ambiente ---------------------------------------------------------------------------
 
 ## Nivel de una capa de ambiente (0 a 1). La capa sube o baja suave hacia ese valor.
-func set_ambience(name: String, level: float) -> void:
-	_amb_targets[name] = clampf(level, 0.0, 1.0)
-	if not _amb_players.has(name):
+func set_ambience(id: String, level: float) -> void:
+	_amb_targets[id] = clampf(level, 0.0, 1.0)
+	if not _amb_players.has(id):
 		var p := AudioStreamPlayer.new()
-		p.name = "Amb_" + name
+		p.name = "Amb_" + id
 		p.bus = "Ambience"
-		var s := stream(AMBIENCE_DIR + name + ".ogg")
+		var s := stream(AMBIENCE_DIR + id + ".ogg")
 		if s is AudioStreamOggVorbis:
 			(s as AudioStreamOggVorbis).loop = true
 		p.stream = s
 		p.volume_db = -80.0
 		add_child(p)
-		_amb_players[name] = p
-		_amb_levels[name] = 0.0
+		_amb_players[id] = p
+		_amb_levels[id] = 0.0
 
 
-func ambience_level(name: String) -> float:
-	return float(_amb_levels.get(name, 0.0))
+func ambience_level(id: String) -> float:
+	return float(_amb_levels.get(id, 0.0))
 
 
 ## Apaga todas las capas (al volver al menu).
 func clear_ambience() -> void:
-	for name in _amb_targets:
-		_amb_targets[name] = 0.0
+	for id in _amb_targets:
+		_amb_targets[id] = 0.0
 
 
 ## Un loop con posicion (fuente, cascada, fuego, molino) que vive en la escena.
-func loop_3d(name: String, parent: Node3D, at: Vector3, volume_db: float = 0.0, unit_size: float = 8.0, max_distance: float = 70.0) -> AudioStreamPlayer3D:
+func loop_3d(id: String, parent: Node3D, at: Vector3, volume_db: float = 0.0, unit_size: float = 8.0, max_distance: float = 70.0) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
-	p.name = "Loop_" + name
-	var s := stream(AMBIENCE_DIR + name + ".ogg")
+	p.name = "Loop_" + id
+	var s := stream(AMBIENCE_DIR + id + ".ogg")
 	if s is AudioStreamOggVorbis:
 		s = (s as AudioStreamOggVorbis).duplicate()
 		(s as AudioStreamOggVorbis).loop = true
@@ -282,10 +282,10 @@ func loop_3d(name: String, parent: Node3D, at: Vector3, volume_db: float = 0.0, 
 
 
 func _process(delta: float) -> void:
-	for name in _amb_targets:
-		var level: float = move_toward(_amb_levels[name], _amb_targets[name], AMBIENCE_SPEED * delta)
-		_amb_levels[name] = level
-		var p: AudioStreamPlayer = _amb_players[name]
+	for id in _amb_targets:
+		var level: float = move_toward(_amb_levels[id], _amb_targets[id], AMBIENCE_SPEED * delta)
+		_amb_levels[id] = level
+		var p: AudioStreamPlayer = _amb_players[id]
 		if level <= 0.001:
 			if p.playing:
 				p.stop()
@@ -295,13 +295,13 @@ func _process(delta: float) -> void:
 		p.volume_db = linear_to_db(level)
 
 
-func _remember(name: String) -> void:
-	history.append(name)
+func _remember(id: String) -> void:
+	history.append(id)
 	if history.size() > 80:
 		history.remove_at(0)
-	counts[name] = int(counts.get(name, 0)) + 1
+	counts[id] = int(counts.get(id, 0)) + 1
 
 
 ## Cuantas veces sono algo desde que arranco el juego.
-func count(name: String) -> int:
-	return int(counts.get(name, 0))
+func count(id: String) -> int:
+	return int(counts.get(id, 0))
