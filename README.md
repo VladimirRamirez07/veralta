@@ -8,11 +8,9 @@
 Una cartógrafa dibuja el mapa de una isla cubierta por una bruma que cada noche borra los caminos.
 
 [![Validar proyecto](https://github.com/VladimirRamirez07/veralta/actions/workflows/validate.yml/badge.svg)](https://github.com/VladimirRamirez07/veralta/actions/workflows/validate.yml)
-[![Release](https://img.shields.io/github/v/release/VladimirRamirez07/veralta?label=versi%C3%B3n&color=2e9e6b)](https://github.com/VladimirRamirez07/veralta/releases/latest)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/GDScript-tipado-355570)](https://docs.godotengine.org/es/stable/tutorials/scripting/gdscript/)
 [![Pruebas](https://img.shields.io/badge/pruebas-16%20suites-2e9e6b)](#calidad)
-[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-6b7280)](#descargar)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Español** | [English](README.en.md)
@@ -79,11 +77,7 @@ Lía Mora llega a Isla Veralta tras recibir una carta de su mentor desaparecido,
 **Menús y opciones**
 - Menú principal, pausa, 3 ranuras de guardado, idioma, volumen general, de música y de efectos, cámara, calidad gráfica y pantalla completa.
 
-## Descargar
-
-Las versiones para **Windows** y **Linux** están en [Releases](https://github.com/VladimirRamirez07/veralta/releases/latest). Descomprime el `.zip` y ejecuta `Veralta.exe` (Windows) o `Veralta.x86_64` (Linux).
-
-También se puede ejecutar desde el código:
+## Ejecutarlo
 
 ```bash
 git clone https://github.com/VladimirRamirez07/veralta.git
@@ -128,7 +122,7 @@ Los controles se definen en [`tools/setup_input.gd`](tools/setup_input.gd), que 
 - Cada PR y cada push a `main` corre [`validate.yml`](.github/workflows/validate.yml): importa el proyecto sin pantalla, lo ejecuta, falla ante cualquier error y corre las 16 suites de `tests/` (jugador, isla, mapa, noche, vecinos, misiones, exploración, historia, menús, guardado, gráficos, personajes, cinemáticas, pueblo, audio y estructura).
 - Las pruebas se corren también a 30 y 20 fps para que nada dependa de la velocidad de la máquina.
 - [`tools/check_warnings.py`](tools/check_warnings.py) lista las advertencias de GDScript de todo el proyecto con el servidor de lenguaje de Godot (hoy: ninguna).
-- Al publicar un Release, [`release-builds.yml`](.github/workflows/release-builds.yml) exporta Windows y Linux y adjunta las descargas.
+- El proyecto trae la exportación para Windows y Linux lista ([`export_presets.cfg`](export_presets.cfg)); si se publica un Release, [`release-builds.yml`](.github/workflows/release-builds.yml) adjunta las descargas.
 
 ```bash
 godot --headless --path . --script res://tests/test_player.gd

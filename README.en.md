@@ -8,11 +8,9 @@
 A cartographer maps an island covered by a mist that erases the paths every night.
 
 [![Validate project](https://github.com/VladimirRamirez07/veralta/actions/workflows/validate.yml/badge.svg)](https://github.com/VladimirRamirez07/veralta/actions/workflows/validate.yml)
-[![Release](https://img.shields.io/github/v/release/VladimirRamirez07/veralta?label=version&color=2e9e6b)](https://github.com/VladimirRamirez07/veralta/releases/latest)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/GDScript-typed-355570)](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/)
 [![Tests](https://img.shields.io/badge/tests-16%20suites-2e9e6b)](#quality)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-6b7280)](#download)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Español](README.md) | **English**
@@ -79,11 +77,7 @@ Lía Mora arrives at Veralta Island after a letter from her missing mentor, the 
 **Menus and options**
 - Main menu, pause, 3 save slots, language, master, music and effects volume, camera, graphics quality and fullscreen.
 
-## Download
-
-**Windows** and **Linux** builds are on [Releases](https://github.com/VladimirRamirez07/veralta/releases/latest). Unzip and run `Veralta.exe` (Windows) or `Veralta.x86_64` (Linux).
-
-You can also run it from source:
+## Run it
 
 ```bash
 git clone https://github.com/VladimirRamirez07/veralta.git
@@ -128,7 +122,7 @@ Controls are defined in [`tools/setup_input.gd`](tools/setup_input.gd), which wr
 - Every PR and every push to `main` runs [`validate.yml`](.github/workflows/validate.yml): it imports the project headless, runs it, fails on any error and runs the 16 suites in `tests/` (player, island, map, night, villagers, quests, exploration, story, menus, saving, graphics, characters, cutscenes, village, audio and project structure).
 - The tests also run at 30 and 20 fps so nothing depends on the machine's speed.
 - [`tools/check_warnings.py`](tools/check_warnings.py) lists every GDScript warning in the project using Godot's language server (currently: none).
-- When a Release is published, [`release-builds.yml`](.github/workflows/release-builds.yml) exports Windows and Linux builds and attaches them.
+- Windows and Linux export is ready in [`export_presets.cfg`](export_presets.cfg); if a Release is published, [`release-builds.yml`](.github/workflows/release-builds.yml) attaches the builds.
 
 ```bash
 godot --headless --path . --script res://tests/test_player.gd
