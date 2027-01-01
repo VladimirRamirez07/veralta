@@ -26,6 +26,8 @@ var glider: Node3D
 var character: CharacterModel
 ## Lo activa la isla mientras Lia conversa.
 var talking: bool = false
+## Punto que Lia mira por encima de todo (en cinematicas), o null.
+var look_override: Variant = null
 
 var _player: Player
 var _hand_mount: Node3D
@@ -58,6 +60,9 @@ func _ready() -> void:
 	_belt_mount.name = "BeltMount"
 	character.attach("Hips", _belt_mount, Transform3D(Basis(), Vector3(right_leg.x * 1.55, hips.y + 0.02, -0.04)))
 	if _player:
+		var interactor := _player.get_node_or_null("Interactor") as Interactor
+		if interactor:
+			interactor.used.connect(_on_used)
 		_player.jumped.connect(_on_jumped)
 		_player.landed.connect(_on_landed)
 	_build_glider()
@@ -122,9 +127,11 @@ func _update_lean(delta: float) -> void:
 func _update_look(delta: float) -> void:
 	var interactor := _player.get_node_or_null("Interactor") as Interactor
 	var target: Node3D = interactor.focused if interactor and interactor.focused else null
-	var want := 1.0 if target and _player.mode == Player.Mode.GROUND else 0.0
+	var want := 1.0 if (target or look_override != null) and _player.mode == Player.Mode.GROUND else 0.0
 	_look_weight = move_toward(_look_weight, want, delta * 2.5)
-	if target:
+	if look_override != null:
+		character.poser.look_target = look_override
+	elif target:
 		character.poser.look_target = target.global_position + Vector3.UP * 0.5
 	character.poser.look_weight = _look_weight
 
@@ -173,6 +180,21 @@ func _build_glider() -> void:
 		strut.material_override = trim
 		strut.position = Vector3(0.25 * side, -0.45, 0.3)
 		glider.add_child(strut)
+
+
+## Al usar algo, Lia se gira hacia eso y lo toca o lo recoge. Para hablar no
+## hace falta: de eso se encarga la conversacion.
+func _on_used(target: Interactable) -> void:
+	if character == null or _player.mode != Player.Mode.GROUND:
+		return
+	var owner_node := target.get_parent()
+	if owner_node is Npc or owner_node is Kiko:
+		return
+	var to := target.global_position - _player.global_position
+	if Vector2(to.x, to.z).length() > 0.2:
+		_player.model.rotation.y = atan2(-to.x, -to.z)
+	var low := target.global_position.y < _player.global_position.y + 0.7
+	character.play_action("PickUp_Table" if owner_node is Pickup or low else "Interact")
 
 
 func _on_jumped() -> void:

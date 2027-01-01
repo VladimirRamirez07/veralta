@@ -66,6 +66,9 @@ var _tree_colliders: StaticBody3D
 var _trunk_shape: CylinderShape3D
 var _windmill_blades: Array[Node3D] = []
 var lighthouse_beam: Node3D
+## Altura del empedrado de la plaza sobre su centro, y la fuente.
+var plaza_floor_height: float = 0.0
+var fountain: Node3D
 var lighthouse_lit: bool = false
 var _lighthouse_glass: StandardMaterial3D
 
@@ -388,6 +391,158 @@ func _prism(size: Vector3) -> PrismMesh:
 	return m
 
 
+## Altura del empedrado: un poco por encima del punto mas alto del suelo
+## dentro de la plaza.
+func _plaza_paving_height(center: Vector3) -> float:
+	var highest := -INF
+	for ring in [0.0, 3.0, 6.0, 8.6]:
+		for k in 24:
+			var a := TAU * k / 24.0
+			var p: Vector3 = center + Vector3(cos(a), 0.0, sin(a)) * float(ring)
+			highest = maxf(highest, IslandData.height_at(p.x, p.z) - center.y)
+	return maxf(highest, 0.0) + 0.06
+
+
+## La fuente de la plaza: una pila de piedra hueca con agua, una columna con
+## un plato arriba, y el agua que cae del plato en cortina y gotas.
+func _build_fountain(plaza: Node3D, floor_y: float) -> void:
+	fountain = Node3D.new()
+	fountain.name = "Fountain"
+	fountain.position = Vector3(0, floor_y, 0)
+	plaza.add_child(fountain)
+	const RADIUS := 1.9
+	const WALL := 0.26
+	const WALL_H := 0.62
+	const WATER_Y := 0.46
+	# Piso de la pila, un poco hundido.
+	_solid(fountain, _cylinder(RADIUS, RADIUS, 0.12, 20), PALETTE.stone_dark.darkened(0.2), Transform3D(Basis(), Vector3(0, 0.02, 0)), false)
+	# Pared en segmentos, cada uno con su colision.
+	var segments := 16
+	for k in segments:
+		var a := TAU * (k + 0.5) / segments
+		var seg_len := TAU * RADIUS / segments + 0.08
+		var t := Transform3D(Basis(Vector3.UP, -a + PI / 2.0), Vector3(cos(a), 0.0, sin(a)) * (RADIUS - WALL / 2.0) + Vector3.UP * WALL_H / 2.0)
+		_solid(fountain, _box(Vector3(seg_len, WALL_H, WALL)), PALETTE.stone_dark, t)
+	# Borde redondeado encima de la pared.
+	var lip := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = RADIUS - WALL - 0.02
+	torus.outer_radius = RADIUS + 0.04
+	torus.rings = 32
+	torus.ring_segments = 8
+	lip.mesh = torus
+	lip.material_override = _material(PALETTE.stone)
+	lip.scale = Vector3(1.0, 0.55, 1.0)
+	lip.position.y = WALL_H
+	fountain.add_child(lip)
+	# Agua de la pila.
+	var water := MeshInstance3D.new()
+	water.name = "Water"
+	var disc := CylinderMesh.new()
+	disc.top_radius = RADIUS - WALL + 0.02
+	disc.bottom_radius = disc.top_radius
+	disc.height = 0.02
+	disc.radial_segments = 32
+	water.mesh = disc
+	water.material_override = WaterSurface.make_material(WaterSurface.Preset.FOUNTAIN)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water.position.y = WATER_Y
+	fountain.add_child(water)
+	# Columna y plato.
+	_solid(fountain, _cylinder(0.22, 0.3, 1.5, 10), PALETTE.stone, Transform3D(Basis(), Vector3(0, 0.75, 0)))
+	_solid(fountain, _cylinder(0.62, 0.32, 0.18, 14), PALETTE.stone, Transform3D(Basis(), Vector3(0, 1.55, 0)), false)
+	_solid(fountain, _cylinder(0.12, 0.16, 0.35, 8), PALETTE.stone, Transform3D(Basis(), Vector3(0, 1.78, 0)), false)
+	var bowl_water := MeshInstance3D.new()
+	var small := CylinderMesh.new()
+	small.top_radius = 0.56
+	small.bottom_radius = 0.56
+	small.height = 0.01
+	small.radial_segments = 20
+	bowl_water.mesh = small
+	bowl_water.material_override = water.material_override
+	bowl_water.position.y = 1.63
+	fountain.add_child(bowl_water)
+	# Cortina de agua que rebalsa el plato y cae a la pila.
+	var curtain := MeshInstance3D.new()
+	curtain.name = "Curtain"
+	curtain.mesh = _curtain_mesh(0.6, 0.78, 1.62, WATER_Y)
+	curtain.material_override = WorldMaterials.waterfall()
+	curtain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fountain.add_child(curtain)
+	# Chorro que sube del centro y gotas que caen.
+	fountain.add_child(_fountain_spray(Vector3(0, 1.95, 0)))
+	var splash := MeshInstance3D.new()
+	var ring := PlaneMesh.new()
+	ring.size = Vector2(2.2, 2.2)
+	splash.mesh = ring
+	splash.material_override = WorldMaterials.splash()
+	splash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	splash.position.y = WATER_Y + 0.015
+	fountain.add_child(splash)
+
+
+## Tubo abierto que baja del borde del plato hasta el agua, con la forma de
+## una cortina que se abre al caer.
+func _curtain_mesh(top_r: float, bottom_r: float, top_y: float, bottom_y: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 24
+	var rows := 6
+	var height := top_y - bottom_y
+	for r in rows:
+		for k in sides:
+			var quad := []
+			for c in [[k, r], [k + 1, r], [k + 1, r + 1], [k, r + 1]]:
+				var t: float = float(c[1]) / rows
+				var a: float = TAU * float(c[0]) / sides
+				# Cae en curva: sale hacia afuera y luego baja casi recto.
+				var radius := lerpf(top_r, bottom_r, sqrt(t))
+				var y := top_y - height * t
+				quad.append([Vector3(cos(a) * radius, y, sin(a) * radius), Vector2(float(c[0]) / sides * 3.0, t * height * 8.0), t])
+			for i in [0, 1, 2, 0, 2, 3]:
+				var v: Array = quad[i]
+				st.set_color(Color(0.55, smoothstep(0.7, 1.0, v[2]), 0.0, 1.0))
+				st.set_uv(v[1])
+				st.add_vertex(v[0])
+	st.generate_normals()
+	return st.commit()
+
+
+## Gotas del chorro central: suben un poco y caen en la pila.
+func _fountain_spray(at: Vector3) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.name = "Spray"
+	p.amount = 90
+	p.lifetime = 1.1
+	p.preprocess = 1.0
+	p.position = at
+	p.visibility_aabb = AABB(Vector3(-2.2, -2.2, -2.2), Vector3(4.4, 3.2, 4.4))
+	var m := ParticleProcessMaterial.new()
+	m.direction = Vector3.UP
+	m.spread = 16.0
+	m.initial_velocity_min = 1.8
+	m.initial_velocity_max = 2.6
+	m.gravity = Vector3(0, -9.0, 0)
+	m.scale_min = 0.5
+	m.scale_max = 1.0
+	m.color = Color(0.9, 0.96, 1.0, 0.75)
+	p.process_material = m
+	var drop := SphereMesh.new()
+	drop.radius = 0.025
+	drop.height = 0.07
+	drop.radial_segments = 6
+	drop.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.94, 1.0, 0.7)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.1
+	mat.vertex_color_use_as_albedo = true
+	drop.material = mat
+	p.draw_pass_1 = drop
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 func _landmark_root(id: String) -> Node3D:
 	var p: Vector2 = IslandData.LANDMARKS[id]
 	var root := Node3D.new()
@@ -402,10 +557,13 @@ func _landmark_root(id: String) -> Node3D:
 
 func _build_village() -> void:
 	var plaza := _landmark_root("plaza")
-	# Plaza empedrada y fuente.
-	_solid(plaza, _cylinder(9.0, 9.0, 0.3, 12), PALETTE.stone, Transform3D(Basis(), Vector3(0, 0.05, 0)), false)
-	_solid(plaza, _cylinder(1.6, 1.8, 0.9, 8), PALETTE.stone_dark, Transform3D(Basis(), Vector3(0, 0.45, 0)))
-	_solid(plaza, _cylinder(0.3, 0.3, 1.6, 6), PALETTE.stone, Transform3D(Basis(), Vector3(0, 1.4, 0)))
+	# Plaza empedrada: siempre por encima del suelo y con el borde en rampa,
+	# asi se camina encima sin tropezar.
+	var paving_top := _plaza_paving_height(plaza.position)
+	plaza_floor_height = paving_top
+	var paving := _solid(plaza, _cylinder(9.9, 9.0, paving_top + 0.6, 24), PALETTE.stone, Transform3D(Basis(), Vector3(0, (paving_top - 0.6) / 2.0, 0)))
+	paving.get_parent().name = "Paving"
+	_build_fountain(plaza, paving_top)
 	# Casas en anillo alrededor de la plaza, de cara a ella. La posada es la mas grande.
 	var count := 11
 	for k in count:

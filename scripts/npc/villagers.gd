@@ -138,6 +138,7 @@ func setup(props: IslandProps, terrain: IslandTerrain, cycle: DayNight, player: 
 const CHAT_DISTANCE: float = 4.5
 const CHAT_CHECK_INTERVAL: float = 1.5
 var _chat_timer: float = 0.0
+var _props: IslandProps
 var _chat_rng := RandomNumberGenerator.new()
 
 
@@ -209,6 +210,7 @@ func npc(id: String) -> Npc:
 
 
 func _build_anchors(props: IslandProps) -> void:
+	_props = props
 	var plaza: Node3D = props.landmark_nodes.plaza
 	var center := plaza.global_position
 	# Un lado libre de la plaza (el centro lo ocupa la fuente).
@@ -239,7 +241,13 @@ func _build_anchors(props: IslandProps) -> void:
 
 
 func _ground(p: Vector3) -> Vector3:
-	return Vector3(p.x, IslandData.height_at(p.x, p.z), p.z)
+	var y := IslandData.height_at(p.x, p.z)
+	# Dentro de la plaza se para sobre el empedrado.
+	if _props and _props.landmark_nodes.has("plaza"):
+		var c: Vector3 = _props.landmark_nodes.plaza.global_position
+		if Vector2(p.x - c.x, p.z - c.z).length() < 9.0:
+			y = maxf(y, c.y + _props.plaza_floor_height)
+	return Vector3(p.x, y, p.z)
 
 
 ## Marca los colisionadores del pueblo y el muelle como fuente de navegacion.

@@ -57,6 +57,8 @@ var _talk_partner: Node3D
 ## Puerta por donde entro a su casa (por ahi sale despues).
 var _home_spot: Vector3
 var _chat_time: float = 0.0
+var _path_cache := PackedVector3Array()
+var _path_i: int = 0
 var _chat_next_line: float = 0.0
 var _chat_speaks: bool = false
 var _look_weight: float = 0.0
@@ -251,9 +253,20 @@ func _physics_process(delta: float) -> void:
 
 func _next_point() -> Vector3:
 	if use_navigation and NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0 and not _agent.is_navigation_finished():
-		var p := _agent.get_next_path_position()
-		if p.distance_to(global_position) > 0.01:
-			return p
+		_agent.get_next_path_position()
+		# Se mide en el plano: sobre el empedrado o una rampa, el camino puede
+		# quedar un poco mas alto o mas bajo que los pies, y eso no cuenta.
+		var path := _agent.get_current_navigation_path()
+		if path != _path_cache:
+			_path_cache = path
+			_path_i = 0
+		# Se mide en el plano (sobre el empedrado el camino puede quedar un poco
+		# mas alto que los pies) y el indice solo avanza: nunca vuelve atras.
+		var me := Vector2(global_position.x, global_position.z)
+		while _path_i < path.size() and me.distance_to(Vector2(path[_path_i].x, path[_path_i].z)) < 0.5:
+			_path_i += 1
+		if _path_i < path.size():
+			return path[_path_i]
 	return _target
 
 

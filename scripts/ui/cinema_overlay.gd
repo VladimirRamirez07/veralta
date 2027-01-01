@@ -81,8 +81,9 @@ func bars_shown() -> bool:
 	return _top.offset_bottom > 1.0
 
 
-func show_bars(on: bool, time: float = 0.5) -> void:
-	_hint.visible = on
+## with_hint muestra "Esc: saltar" (en las conversaciones no hace falta).
+func show_bars(on: bool, time: float = 0.5, with_hint: bool = true) -> void:
+	_hint.visible = on and with_hint
 	if _bars_tween and _bars_tween.is_valid():
 		_bars_tween.kill()
 	_bars_tween = create_tween()

@@ -7,6 +7,8 @@ extends Control
 ## arriba/abajo y E.
 
 signal started
+## Se muestra una linea nueva (con el nombre de quien habla, sin traducir).
+signal line_shown(speaker: String)
 signal finished
 signal choice_made(index: int)
 
@@ -139,6 +141,7 @@ func _next() -> void:
 
 func _show_line(speaker: String, text: String) -> void:
 	lines_shown += 1
+	line_shown.emit(speaker)
 	_speaker_color = CHARACTER_COLORS.get(speaker, DEFAULT_COLOR)
 	# Los dialogos se escriben en espanol; aca se traducen al idioma elegido.
 	var shown_name := tr(speaker)

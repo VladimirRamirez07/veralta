@@ -2,10 +2,10 @@ class_name WaterSurface
 extends MeshInstance3D
 ## Superficie de agua con el shader de Veralta (shaders/water.gdshader).
 ## "sea" es el mar abierto alrededor de la isla; "pond" la poza de las
-## cascadas, mas clara, verde y tranquila. Los mapas de normales y la espuma
+## cascadas, mas clara, verde y tranquila. "fountain" la pila de la plaza. Los mapas de normales y la espuma
 ## salen de ruido generado al arrancar, asi no hay texturas que mantener.
 
-enum Preset { SEA, POND }
+enum Preset { SEA, POND, FOUNTAIN }
 
 @export var preset: Preset = Preset.SEA
 
@@ -20,6 +20,17 @@ const PRESETS := {
 		"wave_scale": 0.04,
 		"wave_speed": 0.035,
 		"wave_strength": 0.7,
+	},
+	Preset.FOUNTAIN: {
+		"shallow_color": Color(0.38, 0.72, 0.72),
+		"deep_color": Color(0.12, 0.38, 0.44),
+		"depth_fade": 0.9,
+		"clarity": 0.45,
+		"foam_distance": 0.08,
+		"shore_waves": 0.0,
+		"wave_scale": 0.5,
+		"wave_speed": 0.05,
+		"wave_strength": 0.35,
 	},
 	Preset.POND: {
 		"shallow_color": Color(0.34, 0.68, 0.58),
