@@ -71,7 +71,7 @@ func setup(island: Node3D) -> void:
 	island.interiors.entered.connect(func(_id: String) -> void: snd.play_sfx("door_close", null, -4.0))
 	island.interiors.exited.connect(func(_id: String) -> void: snd.play_sfx("door_close", null, -4.0))
 	island.interiors.sleep_requested.connect(_on_sleep)
-	island.dialogue_box.line_shown.connect(func(speaker: String) -> void: snd.play_sfx("blip", null, -8.0, 0.02, "UI"))
+	island.dialogue_box.line_shown.connect(func(_speaker: String) -> void: snd.play_sfx("blip", null, -8.0, 0.02, "UI"))
 	island.shadow_spawner.shadow_spawned.connect(_on_shadow)
 	for screen in [island.map_screen, island.journal, island.pause_menu]:
 		screen.opened.connect(func() -> void: snd.play_ui("ui_open", -3.0))
@@ -199,8 +199,8 @@ func _update_mix(_instant: bool) -> void:
 	var track := "interior" if inside else ("night" if night else "day")
 	snd.play_music(track, 3.0)
 	if inside:
-		for name in ["wind", "ocean", "birds", "crickets"]:
-			snd.set_ambience(name, 0.0)
+		for layer in ["wind", "ocean", "birds", "crickets"]:
+			snd.set_ambience(layer, 0.0)
 		return
 	var pos := player.global_position
 	var day := day_night.daylight()

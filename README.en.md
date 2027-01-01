@@ -10,54 +10,81 @@ A cartographer maps an island covered by a mist that erases the paths every nigh
 [![Validate project](https://github.com/VladimirRamirez07/veralta/actions/workflows/validate.yml/badge.svg)](https://github.com/VladimirRamirez07/veralta/actions/workflows/validate.yml)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/GDScript-typed-355570)](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/)
-[![Status](https://img.shields.io/badge/status-in%20development-f9b838)](#roadmap)
+[![Tests](https://img.shields.io/badge/tests-16%20suites-2e9e6b)](#quality)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Español](README.md) | **English**
 
-</div>
+<img src="docs/media/pueblo.gif" alt="The village of Puerto Niebla at dusk: the windows light up one by one" width="760">
 
-> The project is in active development. This README grows with every phase; by the end it will have a GIF gallery, full controls and downloads.
+</div>
 
 ## The game
 
-Lía Mora arrives on Veralta Island after a letter from her missing mentor. For a year now, a mist has covered the island every night, erasing every path that is not on a map. Her job: explore the island, draw the map and find out what causes the mist.
+Lía Mora arrives at Veralta Island after a letter from her missing mentor, the cartographer Elías. For a year now, a mist has covered the island every night and erased any path that is not on a map. Her job: walk the island, draw the map, light the three ancient lookouts and find out what causes the mist.
 
 | | |
 |---|---|
 | **Genre** | Open world exploration and mystery adventure |
 | **Core mechanic** | The map draws itself as you explore, and the mist only respects the paths already on it |
 | **World** | A small, dense island with 6 zones: village, forest, waterfalls, coast, plains and peak |
+| **Length** | A three-act story, with side quests and lost pages of Elías's notebook |
 | **Style** | Stylized low-poly, third-person camera |
 | **Languages** | Spanish and English, switchable from Options |
 | **Saving** | Automatic (when sleeping, lighting a lookout and changing zones) plus 3 manual slots |
 | **Engine** | Godot 4.8 (Forward+, Jolt physics), typed GDScript |
 
-## Roadmap
+## Gallery
 
-| Phase | Content | Status |
-|---|---|---|
-| 0 | Project base, CI and controls | Done |
-| 1 | Third-person character and camera | Done |
-| 2 | Island terrain and its 6 zones | Done |
-| 3 | The self-drawing map and markers | Done |
-| 4 | Day and night, mist, lantern and Shadows | Done |
-| 5 | NPCs, dialogue and Kiko | Done |
-| 6 | Quests, journal and inventory | Done |
-| 7 | Swimming, climbing, glider, light puzzles and lookouts | Done |
-| 8 | Full three-act story, interiors and cutscenes | Done |
-| 9 | Menus, saving, options and languages | Done |
-| 10 | Final art, music and sound | Pending |
-| 11 | Polish, full README and Releases | Pending |
+| | |
+|:---:|:---:|
+| <img src="docs/media/exploracion.gif" alt="Lía runs and jumps across the fields" width="380"><br>**Explore:** run, jump and climb across the island | <img src="docs/media/planeo.gif" alt="Lía glides with her glider" width="380"><br>**Glide** from high places |
+| <img src="docs/media/mapa.gif" alt="The map draws itself while exploring" width="380"><br>**The map** draws itself as you explore | <img src="docs/media/noche.gif" alt="At night, with the lantern in the mist" width="380"><br>**The night:** the lantern lights the way through the mist |
+| <img src="docs/media/conversacion.gif" alt="Talking to Marisol with cinematic shots" width="380"><br>**Conversations** with cinematic shots | <img src="docs/media/interior.gif" alt="The inn with the fireplace burning" width="380"><br>**Furnished interiors** with fire and candles |
+| <img src="docs/media/mirador.gif" alt="A lookout lights up at dusk" width="380"><br>**Lookouts** light up when you solve their light puzzle | <img src="docs/media/muelle.jpg" alt="The dock and Captain Rosa's ferry" width="380"><br>**The dock** and Captain Rosa's ferry |
 
-## Run it from source
+## Features
+
+**Exploration**
+- An island generated from noise and hand-shaped into 6 zones, each with its own relief, color and vegetation.
+- Run, jump, swim (with currents that carry you back to shore), climb marked rocks and glide.
+- New zones are revealed with a camera shot the first time you reach them.
+
+**The self-drawing map**
+- It reveals itself around Lía as she walks, and can be annotated with 4 kinds of markers.
+- At night the mist covers everything that is not on the map, and Shadows inside it push you back.
+
+**Day, night and life**
+- A 20-minute day and night cycle with a custom sky (clouds, stars, moon phases).
+- Villagers with schedules: they work, sit in the square, chat with each other, greet and look at Lía.
+- Every house lights its windows at dusk and turns them off late at night, each at its own time; chimneys smoke when there is a fire inside.
+
+**Story and quests**
+- Three acts with cutscenes, dialogue choices, daily conversation topics and an ending.
+- Quests with a journal, inventory, rewards and a hidden treasure.
+- Three lookouts with mirror and light puzzles, and Kiko, a stone guardian who follows you.
+
+**Art**
+- Animated characters (Quaternius, CC0) with custom outfits and hair, plus extra climbing, gliding and landing clips.
+- Houses, dock, lighthouse, windmills and furniture built in code, with a material shader (plaster, wood, stone, tiles, metal, cloth) and no painted textures.
+- Water with shore waves and foam, waterfalls, grass and trees swaying in the wind.
+
+**Audio**
+- Original music written for the game: menu, day, night and interior themes, plus stingers for key moments.
+- Sound effects synthesized from scratch: different footsteps on grass, sand, stone and wood, water, climbing, items, doors and UI.
+- Ambience that follows place and time: wind up high, sea on the coast, birds by day, crickets at night.
+
+**Menus and options**
+- Main menu, pause, 3 save slots, language, master, music and effects volume, camera, graphics quality and fullscreen.
+
+## Run it
 
 ```bash
 git clone https://github.com/VladimirRamirez07/veralta.git
 ```
 
 1. Open [Godot 4.8](https://godotengine.org/download).
-2. Click **Import** and select `project.godot`.
+2. **Import** and select `project.godot`.
 3. Press **F5**.
 
 ## Controls
@@ -82,9 +109,20 @@ git clone https://github.com/VladimirRamirez07/veralta.git
 
 Controls are defined in [`tools/setup_input.gd`](tools/setup_input.gd), which writes them into `project.godot`.
 
+## How it is made
+
+- **No giant scenes:** the island, houses, interiors and landmarks are built in code when the game loads. [`MeshKit`](scripts/world/mesh_kit.gd) merges each building into a single vertex-colored mesh, and [`props.gdshader`](shaders/props.gdshader) adds the detail of each material.
+- **Characters:** Quaternius models are retargeted to Godot's humanoid skeleton; an animation tree blends walk, jog and sprint by real speed, and a skeleton modifier leans the body and turns the head toward what Lía is looking at.
+- **Villagers:** baked navigation for the village, hourly schedules, poses (sitting, working) and an orchestrator that starts chats between them.
+- **Data separate from code:** dialogue, quests, items and pages live in JSON (`data/`); Spanish is the key and English lives in `translations/en.json`.
+- **Generated audio:** [`tools/audio`](tools/audio) composes the music note by note and synthesizes every effect and ambience; the [`Sound`](scripts/autoload/sound.gd) autoload handles buses, crossfades and stingers.
+
 ## Quality
 
-Every PR and every push to `main` runs [`validate.yml`](.github/workflows/validate.yml): it imports the project in headless Godot, runs it, fails on any error and runs every test in `tests/`.
+- Every PR and every push to `main` runs [`validate.yml`](.github/workflows/validate.yml): it imports the project headless, runs it, fails on any error and runs the 16 suites in `tests/` (player, island, map, night, villagers, quests, exploration, story, menus, saving, graphics, characters, cutscenes, village, audio and project structure).
+- The tests also run at 30 and 20 fps so nothing depends on the machine's speed.
+- [`tools/check_warnings.py`](tools/check_warnings.py) lists every GDScript warning in the project using Godot's language server (currently: none).
+- Windows and Linux export is ready in [`export_presets.cfg`](export_presets.cfg); if a Release is published, [`release-builds.yml`](.github/workflows/release-builds.yml) attaches the builds.
 
 ```bash
 godot --headless --path . --script res://tests/test_player.gd
@@ -95,17 +133,47 @@ godot --headless --path . --script res://tests/test_player.gd
 ```
 veralta/
 ├── scenes/            Scenes (.tscn)
-├── scripts/           GDScript code
-├── assets/            Models, textures, audio, fonts and UI
+├── scripts/           GDScript code (autoloads, player, world, villagers, story, UI)
+├── shaders/           Sky, water, terrain, vegetation, materials, windows and characters
+├── data/              Dialogue, quests, items and pages (JSON)
+├── translations/      English translation
+├── assets/            Characters, audio and UI
 ├── tests/             Automated tests
-├── tools/             Development helper scripts
-├── docs/media/        README images and GIFs
-└── .github/workflows/ Continuous integration
+├── tools/             Audio generation, controls, templates and warnings
+├── docs/media/        README GIFs
+└── .github/workflows/ Continuous integration and downloads
 ```
+
+## Roadmap
+
+| Phase | Content | Status |
+|---|---|---|
+| 0 | Project base, CI and controls | Done |
+| 1 | Third-person character and camera | Done |
+| 2 | Island terrain and its 6 zones | Done |
+| 3 | The self-drawing map and markers | Done |
+| 4 | Day and night, mist, lantern and Shadows | Done |
+| 5 | Villagers, dialogue and Kiko | Done |
+| 6 | Quests, journal and inventory | Done |
+| 7 | Swimming, climbing, glider, light puzzles and lookouts | Done |
+| 8 | Full three-act story, interiors and cutscenes | Done |
+| 9 | Menus, saving, options and languages | Done |
+| 10A | Sky, water, waterfalls, grass, trees and light | Done |
+| 10B | Animated characters, living villagers and cutscenes | Done |
+| 10C | Houses, interiors and details | Done |
+| 10D | Music, sound effects and ambience | Done |
+| 11 | Polish, full README and Releases | Done |
+
+## Credits
+
+- **Design, code, procedural art, music and sound:** Axel Vladimir Ramirez.
+- **Characters and animations:** [Quaternius](https://quaternius.com), CC0 license ([details](assets/characters/CREDITS.md)).
+- **SoundFont used to play the music:** TimGM6mb by Tim Brechbill (GPL 2), used only to render the audio files ([details](assets/audio/CREDITS.md)).
+- **Engine:** [Godot Engine](https://godotengine.org).
 
 ## License
 
-Code under the [MIT](LICENSE) license.
+Code under the [MIT](LICENSE) license. Quaternius characters are CC0.
 
 ## Author
 
