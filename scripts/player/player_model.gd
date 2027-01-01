@@ -1,113 +1,80 @@
 extends Node3D
-## Animacion procedural del modelo provisional de Lia, sin esqueleto:
-## balanceo al caminar, inclinacion al acelerar, estiramiento al saltar y
-## aplastamiento al caer. Tambien las posturas de nadar, escalar y planear,
-## y el velero plegable. Se reemplaza por animaciones reales en la Fase 10.
+## Lia: el personaje animado (CharacterModel) con su ropa de exploradora,
+## bufanda y mochila, y el velero plegable. Traduce el estado del jugador
+## (suelo, aire, nado, trepar, planear) a la animacion, dispara el impulso del
+## salto y el aterrizaje, y lleva la linterna colgada de la cadera.
 
-@export var bob_height: float = 0.06
-@export var bob_frequency: float = 2.2
-@export var lean_angle_deg: float = 8.0
-@export var land_squash_speed: float = 6.0
+## Ropa y colores de Lia.
+const LOOK := {
+	"body": "female",
+	"shirt": Color(0.83, 0.56, 0.27),
+	"pants": Color(0.22, 0.27, 0.34),
+	"shoes": Color(0.36, 0.24, 0.16),
+	"skin": Color(0.87, 0.68, 0.53),
+	"hair": Color(0.25, 0.16, 0.11),
+	"scarf": Color(0.72, 0.24, 0.22),
+	"backpack": true,
+	"long_sleeves": true,
+}
+## Velocidad de caida desde la que el aterrizaje se nota en el cuerpo.
+@export var land_anim_speed: float = 9.0
 
 var glider: Node3D
+var character: CharacterModel
+## Lo activa la isla mientras Lia conversa.
+var talking: bool = false
 
 var _player: Player
-var _step_phase: float = 0.0
-var _squash_tween: Tween
+var _lantern_mount: Node3D
 
 @onready var _body: Node3D = $Body
-@onready var _arm_left: Node3D = $Body/ArmLeft
-@onready var _arm_right: Node3D = $Body/ArmRight
-@onready var _arm_left_rest: Vector3 = _arm_left.rotation
-@onready var _arm_right_rest: Vector3 = _arm_right.rotation
-## Hombros: los brazos giran desde ahi, no desde su centro.
-const ARM_HALF: float = 0.25
-var _shoulder_left: Vector3
-var _shoulder_right: Vector3
+@onready var _lantern: Node3D = $Body/Lantern
 
 
 func _ready() -> void:
 	_player = owner as Player
+	character = CharacterModel.new()
+	character.name = "Lia"
+	_body.add_child(character)
+	character.setup(LOOK)
+	# La linterna cuelga del lado derecho de la cadera.
+	var hips := character.skeleton.get_bone_global_rest(character.skeleton.find_bone("Hips")).origin
+	var right_leg := character.skeleton.get_bone_global_rest(character.skeleton.find_bone("RightUpperLeg")).origin
+	_lantern_mount = Node3D.new()
+	_lantern_mount.name = "LanternMount"
+	character.attach("Hips", _lantern_mount, Transform3D(Basis(), Vector3(right_leg.x * 2.4, hips.y - 0.18, 0.02)))
 	if _player:
 		_player.jumped.connect(_on_jumped)
 		_player.landed.connect(_on_landed)
-	_shoulder_left = _arm_left.position - Basis.from_euler(_arm_left_rest) * Vector3(0, -ARM_HALF, 0)
-	_shoulder_right = _arm_right.position - Basis.from_euler(_arm_right_rest) * Vector3(0, -ARM_HALF, 0)
 	_build_glider()
 
 
-func _process(delta: float) -> void:
-	if _player == null:
+func _process(_delta: float) -> void:
+	if _player == null or character == null:
 		return
-	var k := minf(delta * 10.0, 1.0)
 	glider.visible = _player.is_gliding()
+	character.speed = _player.horizontal_speed()
 	match _player.mode:
 		Player.Mode.SWIM:
-			_pose_swim(delta, k)
+			character.set_state(CharacterModel.State.SWIM)
 		Player.Mode.CLIMB:
-			_pose_climb(delta, k)
+			character.effort = 1.0 if _player.velocity.length() > 0.5 else 0.0
+			character.set_state(CharacterModel.State.CLIMB)
 		Player.Mode.GLIDE:
-			_pose_glide(k)
+			character.set_state(CharacterModel.State.GLIDE)
 		_:
-			_pose_ground(delta)
-
-
-func _pose_ground(delta: float) -> void:
-	var speed := _player.horizontal_speed()
-	var ratio := clampf(speed / _player.sprint_speed, 0.0, 1.0)
-	var grounded := _player.is_on_floor()
-	if grounded and speed > 0.3:
-		_step_phase += delta * bob_frequency * TAU * (0.6 + ratio)
-	else:
-		_step_phase = lerpf(_step_phase, roundf(_step_phase / PI) * PI, minf(delta * 8.0, 1.0))
-	var bob := absf(sin(_step_phase)) * bob_height * (0.5 + ratio) if grounded else 0.0
-	_body.position.y = lerpf(_body.position.y, bob, minf(delta * 20.0, 1.0))
-	_body.position.z = lerpf(_body.position.z, 0.0, minf(delta * 10.0, 1.0))
-	var lean := deg_to_rad(lean_angle_deg) * ratio if grounded else 0.0
-	_body.rotation.x = lerpf(_body.rotation.x, -lean, minf(delta * 8.0, 1.0))
-	_body.rotation.z = sin(_step_phase) * deg_to_rad(2.5) * ratio
-	_arms_toward(_arm_left_rest, _arm_right_rest, minf(delta * 10.0, 1.0))
-
-
-func _pose_swim(delta: float, k: float) -> void:
-	var ratio := clampf(_player.horizontal_speed() / _player.swim_sprint_speed, 0.0, 1.0)
-	_step_phase += delta * TAU * (0.5 + ratio)
-	# Casi acostada, con el pecho en la superficie y brazadas alternas.
-	_body.rotation.x = lerpf(_body.rotation.x, -1.15, k)
-	_body.rotation.z = sin(_step_phase) * 0.12
-	_body.position.y = lerpf(_body.position.y, 0.95 + sin(_step_phase * 2.0) * 0.03, k)
-	_body.position.z = lerpf(_body.position.z, 0.6, k)
-	var stroke := sin(_step_phase) * 1.3 * (0.3 + ratio)
-	_arms_toward(_arm_left_rest + Vector3(1.6 + stroke, 0, 0), _arm_right_rest + Vector3(1.6 - stroke, 0, 0), k)
-
-
-func _pose_climb(delta: float, k: float) -> void:
-	var moving := _player.velocity.length() > 0.5
-	if moving:
-		_step_phase += delta * TAU * 1.4
-	var reach := sin(_step_phase) * 0.5
-	_body.rotation.x = lerpf(_body.rotation.x, -0.12, k)
-	_body.rotation.z = lerpf(_body.rotation.z, 0.0, k)
-	_body.position.y = lerpf(_body.position.y, 0.0, k)
-	_body.position.z = lerpf(_body.position.z, 0.0, k)
-	_arms_toward(_arm_left_rest + Vector3(2.6 + reach, 0, 0), _arm_right_rest + Vector3(2.6 - reach, 0, 0), k)
-
-
-func _pose_glide(k: float) -> void:
-	_body.rotation.x = lerpf(_body.rotation.x, -0.3, k)
-	_body.rotation.z = lerpf(_body.rotation.z, 0.0, k)
-	_body.position.y = lerpf(_body.position.y, 0.0, k)
-	_body.position.z = lerpf(_body.position.z, 0.0, k)
-	# Brazos arriba, agarrando la barra del velero.
-	_arms_toward(_arm_left_rest + Vector3(2.9, 0, 0.25), _arm_right_rest + Vector3(2.9, 0, -0.25), k)
-	glider.rotation.z = sin(Time.get_ticks_msec() * 0.002) * 0.05
-
-
-func _arms_toward(left: Vector3, right: Vector3, k: float) -> void:
-	_arm_left.rotation = _arm_left.rotation.lerp(left, k)
-	_arm_right.rotation = _arm_right.rotation.lerp(right, k)
-	_arm_left.position = _shoulder_left + Basis.from_euler(_arm_left.rotation) * Vector3(0, -ARM_HALF, 0)
-	_arm_right.position = _shoulder_right + Basis.from_euler(_arm_right.rotation) * Vector3(0, -ARM_HALF, 0)
+			if talking:
+				character.set_state(CharacterModel.State.TALK)
+			elif _player.is_on_floor():
+				character.set_state(CharacterModel.State.GROUND)
+			else:
+				character.set_state(CharacterModel.State.AIR)
+	if _lantern_mount and is_instance_valid(_lantern):
+		_lantern.global_position = _lantern_mount.global_position
+	if glider.visible:
+		# La barra del velero queda entre las manos.
+		var hands := (character.bone_global_transform("LeftHand").origin + character.bone_global_transform("RightHand").origin) * 0.5
+		glider.global_position = hands + Vector3.UP * 0.12
 
 
 ## Velero plegable: una vela triangular de tela sobre una barra.
@@ -157,19 +124,10 @@ func _build_glider() -> void:
 
 
 func _on_jumped() -> void:
-	_play_squash(Vector3(0.88, 1.14, 0.88), 0.08)
+	if character:
+		character.play_action("Jump_Start")
 
 
 func _on_landed(fall_speed: float) -> void:
-	if fall_speed < land_squash_speed:
-		return
-	var amount := clampf((fall_speed - land_squash_speed) / 14.0, 0.0, 1.0)
-	_play_squash(Vector3(1.0 + 0.18 * amount, 1.0 - 0.22 * amount, 1.0 + 0.18 * amount), 0.06)
-
-
-func _play_squash(peak: Vector3, time_in: float) -> void:
-	if _squash_tween and _squash_tween.is_valid():
-		_squash_tween.kill()
-	_squash_tween = create_tween()
-	_squash_tween.tween_property(self, "scale", peak, time_in).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_squash_tween.tween_property(self, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if character and fall_speed >= land_anim_speed and _player.mode == Player.Mode.GROUND:
+		character.play_action("Jump_Land")

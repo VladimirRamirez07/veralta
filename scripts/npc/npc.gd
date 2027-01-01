@@ -35,7 +35,6 @@ var _rng := RandomNumberGenerator.new()
 var _agent: NavigationAgent3D
 var _body: Node3D
 var _interactable: Interactable
-var _step: float = 0.0
 var _talk_partner: Node3D
 ## Puerta por donde entro a su casa (por ahi sale despues).
 var _home_spot: Vector3
@@ -133,6 +132,10 @@ func _set_home(value: bool) -> void:
 		_home_spot = global_position
 	is_home = value
 	visible = not value
+	# Dentro de casa no se ve: no hace falta animarlo.
+	var character := FigureBuilder.character_of(_body) if _body else null
+	if character and character.animation_tree:
+		character.animation_tree.active = not value
 	_interactable.enabled = not value
 	set_physics_process(true)
 	collision_layer = 0 if value else 8
@@ -152,6 +155,7 @@ func _physics_process(delta: float) -> void:
 		if _talk_partner:
 			_face(_talk_partner.global_position, delta * 8.0)
 		move_and_slide()
+		_animate(delta, false)
 		return
 	var moving := false
 	if _has_target:
@@ -225,8 +229,9 @@ func facing_yaw() -> float:
 	return _body.rotation.y
 
 
-func _animate(delta: float, moving: bool) -> void:
-	if moving:
-		_step += delta * 9.0
-	var bob := absf(sin(_step)) * 0.05 if moving else 0.0
-	_body.position.y = lerpf(_body.position.y, bob, minf(delta * 12.0, 1.0))
+func _animate(_delta: float, _moving: bool) -> void:
+	var character := FigureBuilder.character_of(_body)
+	if character == null:
+		return
+	character.speed = Vector2(velocity.x, velocity.z).length()
+	character.set_state(CharacterModel.State.TALK if is_talking else CharacterModel.State.GROUND)

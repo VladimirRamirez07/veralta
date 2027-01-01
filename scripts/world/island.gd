@@ -454,6 +454,7 @@ func _on_dialogue_started() -> void:
 	player.input_enabled = false
 	player.lantern.input_enabled = false
 	interact_prompt.visible = false
+	player.model.set("talking", true)
 
 
 var _hud_visibility: Dictionary = {}
@@ -479,6 +480,7 @@ func _on_dialogue_finished() -> void:
 		return
 	player.input_enabled = true
 	player.lantern.input_enabled = true
+	player.model.set("talking", false)
 	if talking_to is Npc:
 		(talking_to as Npc).end_talk()
 	talking_to = null
