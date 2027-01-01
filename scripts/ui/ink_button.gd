@@ -32,6 +32,9 @@ func _init(text_value: String = "", detail_value: String = "") -> void:
 	add_theme_color_override("font_disabled_color", Color(0, 0, 0, 0))
 	add_theme_color_override("font_hover_pressed_color", Color(0, 0, 0, 0))
 	mouse_entered.connect(func() -> void: if not disabled: grab_focus())
+	# Sonidos de la interfaz: un toque suave al pasar y un clic al elegir.
+	focus_entered.connect(func() -> void: if is_visible_in_tree(): Game.sound().play_ui("ui_hover"))
+	pressed.connect(func() -> void: Game.sound().play_ui("ui_confirm"))
 
 
 func _ready() -> void:

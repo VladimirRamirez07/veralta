@@ -126,6 +126,7 @@ func travel(id: String, point: Vector3) -> void:
 		return
 	busy = true
 	player.input_enabled = false
+	Game.sound().play_sfx("door_open", null, -3.0)
 	overlay.fade_to(1.0, 0.3)
 	await _wait(0.32)
 	var previous := current

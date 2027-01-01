@@ -25,6 +25,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
+	Game.sound().clear_ambience()
+	Game.sound().play_music("menu", 1.5)
 	_build()
 	_refresh()
 	show_page("main")
@@ -199,7 +201,7 @@ func _build() -> void:
 	_main.add_child(options_button)
 	var quit_button := InkButton.new("Salir del juego")
 	quit_button.font_size = 26
-	quit_button.pressed.connect(func() -> void: get_tree().quit())
+	quit_button.pressed.connect(func() -> void: Game.sound().quit_game())
 	_main.add_child(quit_button)
 	_options = OptionsPanel.new()
 	_options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

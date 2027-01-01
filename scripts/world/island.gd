@@ -56,6 +56,8 @@ var _last_autosave_ms: int = -10000000
 var talking_to: Node3D
 var inventory: Inventory
 var quests: QuestLog
+## Musica, ambiente y efectos del mundo.
+var world_audio: WorldAudio
 var _quest_timer: float = 0.0
 
 ## Ecos de piedra necesarios para cada mejora de la linterna.
@@ -127,6 +129,10 @@ func _ready() -> void:
 	apply_quality()
 	Game.settings().changed.connect(apply_quality)
 	pause_menu.setup(self)
+	world_audio = WorldAudio.new()
+	world_audio.name = "WorldAudio"
+	add_child(world_audio)
+	world_audio.setup(self)
 	_update_night_rules()
 	if cinematics_enabled:
 		story.intro.call_deferred()
@@ -425,6 +431,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# El silbato de Beto llama a Kiko.
 	if event.is_action_pressed("whistle") and inventory.has("whistle") and villagers.kiko.is_awake and not Game.state().ui_busy:
 		villagers.kiko.catch_up()
+		Game.sound().play_sfx("whistle", null, -2.0, 0.02)
 		toasts.push(tr("Silbato"), tr("Kiko viene corriendo"), Color(0.5, 0.95, 0.95))
 		return
 	# Atajo de prueba: T adelanta una hora (solo en compilaciones de desarrollo).
@@ -436,6 +443,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## La primera vez que Lia llega a una zona, la camara se eleva y muestra el
 ## lugar mientras ella lo mira. Esc la salta.
 func _on_zone_discovered(zone: Dictionary, first: bool) -> void:
+	if first and zone.get("id", "") != "puerto_niebla" and world_audio:
+		world_audio.discovered()
 	if not first or not cinematics_enabled or zone.get("id", "") == "puerto_niebla":
 		return
 	if cutscenes.is_playing or dialogue_box.is_active or Game.state().ui_busy or interiors.busy:
