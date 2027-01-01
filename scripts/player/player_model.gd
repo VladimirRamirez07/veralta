@@ -1,8 +1,10 @@
 extends Node3D
 ## Lia: el personaje animado (CharacterModel) con su ropa de exploradora,
 ## bufanda y mochila, y el velero plegable. Traduce el estado del jugador
-## (suelo, aire, nado, trepar, planear) a la animacion, dispara el impulso del
-## salto y el aterrizaje, y lleva la linterna colgada de la cadera.
+## (suelo, aire, nado, trepar, planear) a la animacion, marca el aterrizaje,
+## inclina el cuerpo en las curvas, mira hacia lo que tiene enfrente para
+## interactuar y lleva la linterna en la mano derecha (al nadar, trepar o
+## planear la cuelga del cinturon).
 
 ## Ropa y colores de Lia.
 const LOOK := {
@@ -16,8 +18,9 @@ const LOOK := {
 	"backpack": true,
 	"long_sleeves": true,
 }
-## Velocidad de caida desde la que el aterrizaje se nota en el cuerpo.
-@export var land_anim_speed: float = 9.0
+## Velocidades de caida desde las que el aterrizaje se nota en el cuerpo.
+@export var soft_land_speed: float = 4.0
+@export var hard_land_speed: float = 13.0
 
 var glider: Node3D
 var character: CharacterModel
@@ -25,7 +28,13 @@ var character: CharacterModel
 var talking: bool = false
 
 var _player: Player
-var _lantern_mount: Node3D
+var _hand_mount: Node3D
+var _belt_mount: Node3D
+var _last_yaw: float = 0.0
+var _last_speed: float = 0.0
+var _lean_side: float = 0.0
+var _lean_forward: float = 0.0
+var _look_weight: float = 0.0
 
 @onready var _body: Node3D = $Body
 @onready var _lantern: Node3D = $Body/Lantern
@@ -37,31 +46,41 @@ func _ready() -> void:
 	character.name = "Lia"
 	_body.add_child(character)
 	character.setup(LOOK)
-	# La linterna cuelga del lado derecho de la cadera.
+	# La linterna va en la mano derecha, colgando un poco por debajo del
+	# puno; cuando las manos estan ocupadas, del cinturon.
+	_hand_mount = Node3D.new()
+	_hand_mount.name = "LanternMount"
+	var hand := character.skeleton.get_bone_global_rest(character.skeleton.find_bone("RightHand")).origin
+	character.attach("RightHand", _hand_mount, Transform3D(Basis(), hand + Vector3(0.0, -0.02, 0.03)))
 	var hips := character.skeleton.get_bone_global_rest(character.skeleton.find_bone("Hips")).origin
 	var right_leg := character.skeleton.get_bone_global_rest(character.skeleton.find_bone("RightUpperLeg")).origin
-	_lantern_mount = Node3D.new()
-	_lantern_mount.name = "LanternMount"
-	character.attach("Hips", _lantern_mount, Transform3D(Basis(), Vector3(right_leg.x * 2.4, hips.y - 0.18, 0.02)))
+	_belt_mount = Node3D.new()
+	_belt_mount.name = "BeltMount"
+	character.attach("Hips", _belt_mount, Transform3D(Basis(), Vector3(right_leg.x * 1.55, hips.y + 0.02, -0.04)))
 	if _player:
 		_player.jumped.connect(_on_jumped)
 		_player.landed.connect(_on_landed)
 	_build_glider()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _player == null or character == null:
 		return
 	glider.visible = _player.is_gliding()
 	character.speed = _player.horizontal_speed()
+	character.vertical_speed = _player.velocity.y
+	var hands_free := true
 	match _player.mode:
 		Player.Mode.SWIM:
 			character.set_state(CharacterModel.State.SWIM)
+			hands_free = false
 		Player.Mode.CLIMB:
 			character.effort = 1.0 if _player.velocity.length() > 0.5 else 0.0
 			character.set_state(CharacterModel.State.CLIMB)
+			hands_free = false
 		Player.Mode.GLIDE:
 			character.set_state(CharacterModel.State.GLIDE)
+			hands_free = false
 		_:
 			if talking:
 				character.set_state(CharacterModel.State.TALK)
@@ -69,12 +88,45 @@ func _process(_delta: float) -> void:
 				character.set_state(CharacterModel.State.GROUND)
 			else:
 				character.set_state(CharacterModel.State.AIR)
-	if _lantern_mount and is_instance_valid(_lantern):
-		_lantern.global_position = _lantern_mount.global_position
+	_update_lean(delta)
+	_update_look(delta)
+	var mount := _hand_mount if hands_free else _belt_mount
+	if is_instance_valid(_lantern) and mount:
+		# La linterna cuelga derecha, siempre vertical.
+		_lantern.global_position = mount.global_position + Vector3.DOWN * 0.16
 	if glider.visible:
 		# La barra del velero queda entre las manos.
 		var hands := (character.bone_global_transform("LeftHand").origin + character.bone_global_transform("RightHand").origin) * 0.5
 		glider.global_position = hands + Vector3.UP * 0.12
+
+
+## Inclinacion en las curvas y al arrancar o frenar.
+func _update_lean(delta: float) -> void:
+	var yaw := _player.model.rotation.y
+	var turn := angle_difference(_last_yaw, yaw) / maxf(delta, 0.001)
+	_last_yaw = yaw
+	var sp := _player.horizontal_speed()
+	var accel := (sp - _last_speed) / maxf(delta, 0.001)
+	_last_speed = sp
+	var grounded := _player.mode == Player.Mode.GROUND and _player.is_on_floor()
+	var ratio := clampf(sp / _player.sprint_speed, 0.0, 1.0)
+	var target_side := clampf(-turn * 0.06 * ratio, -0.28, 0.28) if grounded else 0.0
+	var target_forward := (clampf(accel * 0.012, -0.12, 0.14) + 0.06 * ratio) if grounded else 0.0
+	_lean_side = lerpf(_lean_side, target_side, minf(delta * 6.0, 1.0))
+	_lean_forward = lerpf(_lean_forward, target_forward, minf(delta * 5.0, 1.0))
+	character.poser.lean_side = _lean_side
+	character.poser.lean_forward = _lean_forward
+
+
+## Lia mira hacia la persona u objeto con el que puede interactuar.
+func _update_look(delta: float) -> void:
+	var interactor := _player.get_node_or_null("Interactor") as Interactor
+	var target: Node3D = interactor.focused if interactor and interactor.focused else null
+	var want := 1.0 if target and _player.mode == Player.Mode.GROUND else 0.0
+	_look_weight = move_toward(_look_weight, want, delta * 2.5)
+	if target:
+		character.poser.look_target = target.global_position + Vector3.UP * 0.5
+	character.poser.look_weight = _look_weight
 
 
 ## Velero plegable: una vela triangular de tela sobre una barra.
@@ -124,10 +176,14 @@ func _build_glider() -> void:
 
 
 func _on_jumped() -> void:
-	if character:
-		character.play_action("Jump_Start")
+	# El despegue ya se ve en la pose de subida; no hace falta otra accion.
+	pass
 
 
 func _on_landed(fall_speed: float) -> void:
-	if character and fall_speed >= land_anim_speed and _player.mode == Player.Mode.GROUND:
-		character.play_action("Jump_Land")
+	if character == null or _player.mode != Player.Mode.GROUND:
+		return
+	if fall_speed >= hard_land_speed:
+		character.play_action("veralta/Land_Hard")
+	elif fall_speed >= soft_land_speed:
+		character.play_action("veralta/Land_Soft")

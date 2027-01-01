@@ -1,0 +1,570 @@
+{
+	"hub": {
+		"news": "¿Qué hay de nuevo?",
+		"about": "Cuénteme de usted.",
+		"bye": "Nada, solo pasaba a saludar."
+	},
+	"town": {
+		"news": [
+			{
+				"if": {
+					"not_flag": "faro_lit"
+				},
+				"text": "Dicen que el faro lleva un año apagado. Ulises sube todas las noches, pero no prende."
+			},
+			{
+				"if": {
+					"flag": "faro_lit"
+				},
+				"text": "¿Vio el faro? ¡Volvió a alumbrar! Ulises anda como chiquito con juguete nuevo."
+			},
+			{
+				"if": {
+					"flag": "kiko_awake"
+				},
+				"text": "Los chiquitos andan diciendo que usted tiene una mascota de piedra. ¿Será cierto?"
+			},
+			{
+				"if": {
+					"flag": "lit_lookout_bosque"
+				},
+				"text": "Anoche se vio una luz en el bosque, por el mirador viejo. Mi abuela se persignó."
+			},
+			{
+				"if": {
+					"flag": "lit_lookout_cascadas"
+				},
+				"text": "Los de arriba dicen que el mirador de las cascadas brilla otra vez. Qué cosa más linda."
+			},
+			{
+				"if": {
+					"flag": "lit_lookout_costa"
+				},
+				"text": "Por la costa ya no se pierden los botes. Algo cambió en el mirador de allá."
+			},
+			{
+				"if": {
+					"not_flag": "elias_found"
+				},
+				"text": "Todavía hay quien deja una vela en la puerta del taller de Don Elías."
+			},
+			{
+				"if": {
+					"flag": "elias_found"
+				},
+				"text": "¡Don Elías apareció! Medio pueblo quiere ir a verlo."
+			},
+			{
+				"if": {
+					"flag": "game_complete"
+				},
+				"text": "Desde que se fue la bruma, la gente sale de noche otra vez. Hasta hay serenatas."
+			},
+			{
+				"if": {
+					"night": true
+				},
+				"text": "De noche la bruma se come los caminos. Camine cerca de los faroles, ¿oyó?"
+			},
+			{
+				"if": {},
+				"text": "Rosa dice que el mar anda raro, pero Rosa siempre dice eso."
+			},
+			{
+				"if": {},
+				"text": "Don Toño subió el pan. Bueno, un colón, pero igual se queja todo el mundo."
+			},
+			{
+				"if": {},
+				"text": "Los molinos de los llanos giran aunque no haya viento. Nadie sabe por qué."
+			}
+		],
+		"chatter": [
+			"¿Ya vio lo que llegó en el ferry?",
+			"Diay, aquí nada más, viendo el día pasar.",
+			"Dicen que va a llover. Dicen, nada más.",
+			"¡Pura vida! ¿Y la familia?",
+			"Esa muchacha del mapa anda por todo lado.",
+			"Anoche la bruma llegó hasta la plaza."
+		]
+	},
+	"marisol": {
+		"greet": {
+			"morning": [
+				"¡Buenos días, mi amor! ¿Ya desayunó? Hay gallo pinto.",
+				"Buenos días, Lía. Madrugó usted hoy."
+			],
+			"afternoon": [
+				"Buenas tardes. ¿Cómo va ese mapa?",
+				"¡Upe! Pase adelante, que hace calor."
+			],
+			"evening": [
+				"Ya va cayendo la tarde. No se me aleje mucho."
+			],
+			"night": [
+				"¿Usted todavía despierta? Venga, que hay cafecito."
+			]
+		},
+		"again": [
+			"¿Otra vez por aquí? Así me gusta, que no se olvide de uno.",
+			"¿Se le quedó algo, mi amor?"
+		],
+		"about": [
+			[
+				"La posada era de mi papá. Él arreglaba de todo; yo solo sé arreglar sopas.",
+				"Pero una buena sopa arregla más cosas de lo que uno cree."
+			],
+			[
+				"Don Elías comía aquí todos los viernes. Siempre pedía lo mismo y siempre dejaba una servilleta dibujada.",
+				"Tengo una caja llena de servilletas con mapitos. Algún día se las enseño."
+			],
+			[
+				"¿Sabe qué extraño? Las noches. Antes la plaza se llenaba de música."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "quest_recetas_done"
+				},
+				"text": "Con los hongos que me trajo hice sopa para medio pueblo. Todos preguntan por usted."
+			}
+		],
+		"barks": [
+			"¡Lía! Pase cuando quiera.",
+			"¡Hay sopa, mi amor!",
+			"¡Adiós, adiós!"
+		],
+		"chatter": [
+			"Venga a la posada que hice tamal.",
+			"Esa muchacha no come nada, yo la veo."
+		],
+		"bye": [
+			"Vaya con Dios. Y abríguese."
+		]
+	},
+	"beto": {
+		"greet": {
+			"morning": [
+				"¡Mae! ¿Hoy a dónde vamos a explorar?"
+			],
+			"afternoon": [
+				"¡Lía! Encontré una piedra que parece un mapa. Bueno, más o menos."
+			],
+			"evening": [
+				"Ya casi me toca ir a la casa. Qué torta."
+			],
+			"night": [
+				"Shhh, no le diga a mi mamá que estoy afuera."
+			]
+		},
+		"again": [
+			"¿Volvió? ¡Sabía que me necesitaba de ayudante!"
+		],
+		"about": [
+			[
+				"Cuando sea grande voy a dibujar la isla entera. Y la de al lado. Y el mar."
+			],
+			[
+				"Sofi dice que me pierdo yendo a la pulpería. Eso pasó UNA vez.",
+				"Bueno, dos."
+			],
+			[
+				"Mi papá era marinero. Me dejó una brújula que siempre apunta a la posada. Creo que está mala."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "kiko_awake"
+				},
+				"text": "¿Kiko puede jugar conmigo? Prometo no pintarlo."
+			}
+		],
+		"barks": [
+			"¡Lía, Lía, Lía!",
+			"¡Mae, qué chiva!",
+			"¡Yo también tengo mapa!"
+		],
+		"chatter": [
+			"¿Jugamos a los exploradores?",
+			"¡Yo llegué primero!"
+		],
+		"bye": [
+			"¡Nos vemos, jefa!"
+		]
+	},
+	"rosa": {
+		"greet": {
+			"morning": [
+				"Buenos días. El mar amaneció quieto. No me gusta."
+			],
+			"afternoon": [
+				"Tarde. ¿Viene a preguntar por el ferry? La respuesta es no."
+			],
+			"evening": [
+				"Se está poniendo el sol. Los marineros cuerdos ya están en tierra."
+			],
+			"night": [
+				"¿Qué hace aquí a esta hora? Váyase a dormir."
+			]
+		},
+		"again": [
+			"Usted otra vez."
+		],
+		"about": [
+			[
+				"Treinta años llevando gente y carga a esta isla. Nunca perdí un pasajero.",
+				"Cajas sí. Pasajeros, nunca."
+			],
+			[
+				"No creo en leyendas. Creo en el viento, en las corrientes y en el café bien cargado."
+			],
+			[
+				"Don Elías me pagaba los viajes con mapas. Los tengo en el camarote. Son mejores que los de la marina."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "quest_carga_done"
+				},
+				"text": "Ya tengo mi carga completa. Se lo debo, y yo pago mis deudas."
+			}
+		],
+		"barks": [
+			"Cuidado con las tablas sueltas.",
+			"Hmm."
+		],
+		"chatter": [
+			"El viento viene del este. Mala señal.",
+			"Yo no me meto en chismes."
+		],
+		"bye": [
+			"Buen viento."
+		]
+	},
+	"ulises": {
+		"greet": {
+			"morning": [
+				"La luz de la mañana no dura. Aprovéchela."
+			],
+			"afternoon": [
+				"Usted otra vez. La isla la está mirando, ¿sabía?"
+			],
+			"evening": [
+				"Ya viene la noche. Ahí es cuando la isla sueña."
+			],
+			"night": [
+				"Escuche. ¿Oye el latido? Viene del pico."
+			]
+		},
+		"again": [
+			"Sabía que volvería."
+		],
+		"about": [
+			[
+				"Cuido este faro desde que tenía la edad de Beto. Mi abuelo lo cuidó antes."
+			],
+			[
+				"Los antiguos no escribían. Dibujaban. Por eso la isla entiende los mapas."
+			],
+			[
+				"Don Elías y yo discutíamos de noche, aquí arriba. Él decía ciencia, yo decía memoria.",
+				"Creo que los dos teníamos razón."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "quest_faro_done"
+				},
+				"text": "Desde que el faro alumbra, duermo tranquilo. Usted le devolvió los ojos a la isla."
+			}
+		],
+		"barks": [
+			"...",
+			"La luz recuerda."
+		],
+		"chatter": [
+			"El mar trae recuerdos.",
+			"Mire el cielo esta noche."
+		],
+		"bye": [
+			"Que la luz la acompañe."
+		]
+	},
+	"villager_fisher": {
+		"greet": {
+			"morning": [
+				"Buenos días. Ya volví del mar; hoy picó el pargo."
+			],
+			"afternoon": [
+				"Buenas. Aquí, remendando redes. Nunca se acaba."
+			],
+			"evening": [
+				"Ya guardé la lancha. Con la bruma no me arriesgo."
+			],
+			"night": [
+				"¿Usted también anda desvelada?"
+			]
+		},
+		"again": [
+			"¿Otra vez? Si quiere aprender a pescar, tenga paciencia."
+		],
+		"about": [
+			[
+				"Mi papá pescaba, mi abuelo pescaba. Yo pesco. Así es la vida en la costa."
+			],
+			[
+				"Antes venían barcos todas las semanas. Ahora solo el de Rosa, y casi nunca."
+			],
+			[
+				"Una vez pesqué una botella con un mapa adentro. Resultó ser de Don Elías. Se rió una semana."
+			]
+		],
+		"news": [],
+		"barks": [
+			"¡Buen día!",
+			"Cuidado, que resbala."
+		],
+		"chatter": [
+			"Hoy el mar estaba picado.",
+			"Ni un pescado en toda la mañana."
+		],
+		"bye": [
+			"Que le vaya bien."
+		]
+	},
+	"villager_teacher": {
+		"greet": {
+			"morning": [
+				"Buenos días, Lía. Los niños preguntan por la cartógrafa."
+			],
+			"afternoon": [
+				"Buenas tardes. ¿Nos daría una clase de mapas algún día?"
+			],
+			"evening": [
+				"Ya terminé de revisar tareas. ¡Por fin!"
+			],
+			"night": [
+				"Es tarde para andar sola. Pero usted ya lo sabe."
+			]
+		},
+		"again": [
+			"¿Viene a inscribirse en la escuela?"
+		],
+		"about": [
+			[
+				"Enseño a todos los niños del pueblo. Son seis. Bueno, siete con Beto, que cuenta por dos."
+			],
+			[
+				"Los niños dibujan la isla de memoria. Cada uno la dibuja distinta. Qué cosa, ¿verdad?"
+			],
+			[
+				"Vine a la isla por un año. Eso fue hace doce."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "map_complete"
+				},
+				"text": "¡Sofi dibujó su mapa en la pizarra! Dice que ahora la isla tiene forma de verdad."
+			}
+		],
+		"barks": [
+			"¡Buenos días!",
+			"¡Sofi, no corras!"
+		],
+		"chatter": [
+			"Los niños están inquietos con la bruma.",
+			"Hoy tocaba geografía."
+		],
+		"bye": [
+			"Nos vemos, Lía. Estudie mucho."
+		]
+	},
+	"villager_vendor": {
+		"greet": {
+			"morning": [
+				"¡Buenos días! Café recién chorreado, pruébelo."
+			],
+			"afternoon": [
+				"Buenas tardes. Pan casero, del que se acaba rápido."
+			],
+			"evening": [
+				"Ya voy cerrando, pero para usted siempre hay algo."
+			],
+			"night": [
+				"¡Diay! ¿A estas horas? Ya cerré, pero bueno..."
+			]
+		},
+		"again": [
+			"¿Se le antojó otro pan?"
+		],
+		"about": [
+			[
+				"Tengo café, pan casero y aceite para linterna. Bueno, el aceite se lo regala el farol."
+			],
+			[
+				"Este puesto lo abrió mi mamá. Vendía cajetas de coco que la gente venía a buscar desde el continente."
+			],
+			[
+				"Si algún día vuelve el ferry seguido, voy a vender recuerditos. Llaveros del faro, esas cosas."
+			]
+		],
+		"news": [],
+		"barks": [
+			"¡Café, pan, lo que ocupe!",
+			"¡Pase, pase!"
+		],
+		"chatter": [
+			"Se vendió todo el pan hoy.",
+			"¿Me paga mañana? Bueno."
+		],
+		"bye": [
+			"¡Vuelva pronto!"
+		]
+	},
+	"villager_grandma": {
+		"greet": {
+			"morning": [
+				"Buenos días, hijita. Siéntese un ratito conmigo."
+			],
+			"afternoon": [
+				"Buenas tardes. Qué solazo el de hoy."
+			],
+			"evening": [
+				"Ya se va el sol. A mi edad uno lo despide con cariño."
+			],
+			"night": [
+				"¿Qué hace despierta, muchacha?"
+			]
+		},
+		"again": [
+			"¿Volvió a ver a la vieja? Qué linda."
+		],
+		"about": [
+			[
+				"Cuando yo era chiquita, el faro y los miradores alumbraban toda la noche. Era precioso."
+			],
+			[
+				"Mi esposo construyó la mitad de las casas de este pueblo. La otra mitad la construyó mal su hermano."
+			],
+			[
+				"Mi abuela decía que la isla tiene corazón. Que si uno la quiere, ella lo quiere de vuelta."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "elias_found"
+				},
+				"text": "Sabía que Elías volvería. Ese muchacho siempre fue terco."
+			}
+		],
+		"barks": [
+			"Adiós, mi niña.",
+			"¡Qué muchacha tan linda!"
+		],
+		"chatter": [
+			"En mis tiempos no había bruma.",
+			"Tome, un confite."
+		],
+		"bye": [
+			"Dios me la bendiga."
+		]
+	},
+	"villager_kid": {
+		"greet": {
+			"morning": [
+				"¡Hola! Hoy no hay escuela. Bueno, sí hay, pero voy tarde."
+			],
+			"afternoon": [
+				"¿Usted es la de los mapas? ¿Me enseña uno?"
+			],
+			"evening": [
+				"Mi mamá me va a llamar en cualquier momento."
+			],
+			"night": [
+				"Tengo miedo de la bruma. ¿Usted no?"
+			]
+		},
+		"again": [
+			"¡Otra vez usted! ¿Jugamos?"
+		],
+		"about": [
+			[
+				"Beto dice que es explorador, pero se pierde yendo a la pulpería."
+			],
+			[
+				"Yo quiero ser capitana como Rosa. Pero sin el mal humor."
+			],
+			[
+				"Tengo una colección de conchas. La más grande suena a mar si uno la pone en el oído."
+			]
+		],
+		"news": [
+			{
+				"if": {
+					"flag": "kiko_awake"
+				},
+				"text": "¡Kiko me hizo bip! ¡Me hizo bip a mí!"
+			}
+		],
+		"barks": [
+			"¡Hola, hola!",
+			"¡Mire mi concha!"
+		],
+		"chatter": [
+			"¡Te pillé!",
+			"¿Jugamos a la anda?"
+		],
+		"bye": [
+			"¡Chao!"
+		]
+	},
+	"villager_farmer": {
+		"greet": {
+			"morning": [
+				"Buenos días. La tierra se trabaja temprano."
+			],
+			"afternoon": [
+				"Buenas tardes. ¿Subió hasta aquí a pie? Usted es valiente."
+			],
+			"evening": [
+				"Ya terminé por hoy. Los molinos siguen solos."
+			],
+			"night": [
+				"De noche los molinos suenan distinto, ¿se ha fijado?"
+			]
+		},
+		"again": [
+			"¿Otra vez por los llanos? Aquí siempre es bienvenida."
+		],
+		"about": [
+			[
+				"Los molinos de los llanos siguen girando solos. Nadie sabe quién los arregla."
+			],
+			[
+				"Siembro maíz y frijoles. Y un poquito de café, pero ese es para mí."
+			],
+			[
+				"Don Elías midió estos llanos con una cuerda y mil estacas. Tardó un mes. Yo le cocinaba."
+			]
+		],
+		"news": [],
+		"barks": [
+			"¡Buenas!",
+			"Cuidado con las vacas."
+		],
+		"chatter": [
+			"Este año la cosecha viene buena.",
+			"Ocupo lluvia, no bruma."
+		],
+		"bye": [
+			"Que le rinda el día."
+		]
+	}
+}

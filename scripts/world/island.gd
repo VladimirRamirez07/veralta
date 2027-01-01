@@ -436,7 +436,8 @@ func _on_focus_changed(target: Interactable) -> void:
 
 func _on_talk_requested(who: Node3D) -> void:
 	var id: String = who.id if who is Npc else "kiko"
-	var convo := DialogueLibrary.pick(id, day_night.is_night())
+	var speaker: String = (who as Npc).display_name if who is Npc else ""
+	var convo := DialogueLibrary.pick(id, day_night.is_night(), day_night.time_of_day, speaker, day_night.days_passed)
 	if convo.is_empty():
 		return
 	talking_to = who

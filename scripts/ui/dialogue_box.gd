@@ -111,7 +111,15 @@ func choose(index: int) -> void:
 	_choices_shown = false
 	_clear_choices()
 	_queue = (choice.get("lines", []) as Array).duplicate()
-	_queue.append_array(_convo.get("after", []))
+	if choice.get("again", false):
+		# Temas de charla: despues de contestar se vuelve al menu, sin el tema
+		# que ya se eligio.
+		var rest := choices.duplicate()
+		rest.remove_at(index)
+		_convo["choices"] = rest
+		_convo.erase("_chosen")
+	else:
+		_queue.append_array(_convo.get("after", []))
 	choice_made.emit(index)
 	_next()
 

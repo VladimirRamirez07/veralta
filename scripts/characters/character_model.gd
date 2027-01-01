@@ -6,29 +6,37 @@ extends Node3D
 ## con un AnimationTree:
 ##
 ##   estado (transicion suave): suelo | aire | nado | trepar | planear |
-##                              hablar | sentado
+##                              hablar | sentado | trabajando | sentado
+##                              hablando
 ##   suelo: mezcla por velocidad de quieto, caminar, trotar y correr, con la
 ##          velocidad de la animacion ajustada a la de los pies
+##   aire: subiendo o cayendo segun la velocidad vertical
 ##   accion (de un tiro, encima de todo): saltar, aterrizar, interactuar,
 ##          recoger
 ##
-## El modelo mira hacia -Z como el resto del juego.
+## Encima, un CharacterPoser inclina la columna al girar y gira la cabeza
+## hacia lo que mira. El modelo mira hacia -Z como el resto del juego.
 ##
 ## look: {body ("female"/"male"), shirt, pants, shoes, skin, hair, height,
 ##        hat (Color o null), apron (Color o null), long_sleeves (bool),
 ##        scarf (Color o null), backpack (bool)}
 
-enum State { GROUND, AIR, SWIM, CLIMB, GLIDE, TALK, SIT }
+enum State { GROUND, AIR, SWIM, CLIMB, GLIDE, TALK, SIT, WORK, SIT_TALK }
 
 const BODIES := {
 	"female": "res://assets/characters/human_female.glb",
 	"male": "res://assets/characters/human_male.glb",
 }
 const LIBRARY_PATH := "res://assets/characters/ual_animations.glb"
-const STATE_NAMES := ["ground", "air", "swim", "climb", "glide", "talk", "sit"]
-## Velocidad (m/s) de cada animacion de la mezcla del suelo.
-const LOCOMOTION := [["Idle", 0.0], ["Walk", 1.6], ["Jog_Fwd", 4.0], ["Sprint", 7.0]]
-const SWIM_SPEED: float = 3.0
+const STATE_NAMES := ["ground", "air", "swim", "climb", "glide", "talk", "sit", "work", "sit_talk"]
+## Andares del suelo: animacion y velocidad real a la que fue hecha (medida
+## en la version con root motion de la libreria).
+const GAITS := [["Idle", 0.0], ["Walk", 0.97], ["Jog_Fwd", 5.36], ["Sprint", 8.25]]
+## Velocidad del juego -> posicion en la mezcla de andares. Caminar se queda
+## solo en un tramo amplio; entre tramos se mezclan, y la animacion se acelera
+## o frena para que los pies no patinen.
+const GAIT_KNOTS := [[0.0, 0.0], [0.6, 1.0], [1.6, 1.0], [4.6, 2.0], [7.5, 3.0]]
+const SWIM_AUTHORED: float = 2.17
 const CROSSFADE: float = 0.22
 ## Regiones de ropa por hueso (ver shaders/character_outfit.gdshader).
 const REGION_TORSO := ["Spine", "Chest", "UpperChest", "LeftShoulder", "RightShoulder", "LeftUpperArm", "RightUpperArm"]
@@ -50,6 +58,10 @@ var state: State = State.GROUND
 var speed: float = 0.0
 ## 0 a 1: que tanto se mueve al trepar o nadar (0 = quieta).
 var effort: float = 0.0
+## Velocidad vertical (subiendo o cayendo), en m/s.
+var vertical_speed: float = 0.0
+var poser: CharacterPoser
+var _smooth_speed: float = 0.0
 
 var _instance: Node3D
 var _body_mesh: MeshInstance3D
@@ -81,10 +93,16 @@ func set_state(new_state: State) -> void:
 	animation_tree.set("parameters/state/transition_request", STATE_NAMES[new_state])
 
 
+## Animacion del estado "trabajando" (por ejemplo "Fixing_Kneeling").
+func set_work_animation(anim_name: String) -> void:
+	var node := (animation_tree.tree_root as AnimationNodeBlendTree).get_node("work") as AnimationNodeAnimation
+	node.animation = anim_name if anim_name.contains("/") else "ual/" + anim_name
+
+
 ## Accion de un tiro: "Jump_Start", "Jump_Land", "Interact" o "PickUp_Table".
 func play_action(action: String) -> void:
 	var node := (animation_tree.tree_root as AnimationNodeBlendTree).get_node("action_anim") as AnimationNodeAnimation
-	node.animation = "ual/" + action
+	node.animation = action if action.contains("/") else "ual/" + action
 	animation_tree.set("parameters/action/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
@@ -92,18 +110,43 @@ func is_playing_action() -> bool:
 	return animation_tree.get("parameters/action/active")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if animation_tree == null:
 		return
-	var s := maxf(speed, 0.0)
-	animation_tree.set("parameters/locomotion/blend_position", s)
-	# Entre dos puntos de la mezcla el paso ya va a la velocidad real; mas
-	# alla del ultimo (correr) se acelera la animacion para que los pies no
-	# patinen.
-	var top: float = LOCOMOTION[LOCOMOTION.size() - 1][1]
-	animation_tree.set("parameters/ground_scale/scale", clampf(s / top, 1.0, 1.5))
-	animation_tree.set("parameters/swim/blend_position", clampf(s / SWIM_SPEED, 0.0, 1.0))
+	_smooth_speed = lerpf(_smooth_speed, maxf(speed, 0.0), minf(delta * 9.0, 1.0))
+	var s := _smooth_speed
+	var gait := gait_position(s)
+	animation_tree.set("parameters/locomotion/blend_position", gait)
+	var authored := gait_speed(gait)
+	var scale_ground := clampf(s / authored, 0.7, 1.6) if s > 0.15 else 1.0
+	animation_tree.set("parameters/ground_scale/scale", scale_ground)
+	animation_tree.set("parameters/swim/blend_position", clampf(s / 1.2, 0.0, 1.0))
+	animation_tree.set("parameters/swim_scale/scale", clampf(s / SWIM_AUTHORED, 0.8, 1.7) if s > 0.3 else 1.0)
 	animation_tree.set("parameters/climb_scale/scale", effort)
+	animation_tree.set("parameters/air/blend_position", clampf(vertical_speed / 4.0, -1.0, 1.0))
+
+
+## Posicion en la mezcla de andares (0 quieto, 1 caminar, 2 trotar, 3 correr)
+## para una velocidad del juego.
+static func gait_position(s: float) -> float:
+	for i in range(GAIT_KNOTS.size() - 1):
+		var a: Array = GAIT_KNOTS[i]
+		var b: Array = GAIT_KNOTS[i + 1]
+		if s <= b[0]:
+			return lerpf(a[1], b[1], clampf((s - a[0]) / (b[0] - a[0]), 0.0, 1.0))
+	return GAIT_KNOTS[GAIT_KNOTS.size() - 1][1]
+
+
+## Velocidad a la que avanzan los pies en una posicion de la mezcla.
+static func gait_speed(g: float) -> float:
+	var i := clampi(floori(g), 0, GAITS.size() - 2)
+	var t := clampf(g - i, 0.0, 1.0)
+	var a: float = GAITS[i][1]
+	var b: float = GAITS[i + 1][1]
+	# Entre quieto y caminar se usa la velocidad de caminar.
+	if i == 0:
+		a = b
+	return maxf(lerpf(a, b, t), 0.05)
 
 
 ## Pose global (espacio del mundo) de un hueso.
@@ -335,6 +378,9 @@ func _build_animation() -> void:
 	animation_tree.anim_player = animation_tree.get_path_to(animation_player)
 	animation_tree.tree_root = _tree()
 	animation_tree.active = true
+	poser = CharacterPoser.new()
+	poser.name = "Poser"
+	skeleton.add_child(poser)
 	# La transicion empieza sin estado: se pide el del suelo.
 	animation_tree.set("parameters/state/transition_request", STATE_NAMES[state])
 
@@ -343,10 +389,10 @@ func _tree() -> AnimationNodeBlendTree:
 	var tree := AnimationNodeBlendTree.new()
 	var loco := AnimationNodeBlendSpace1D.new()
 	loco.min_space = 0.0
-	loco.max_space = 8.0
+	loco.max_space = GAITS.size() - 1.0
 	loco.sync = true
-	for p in LOCOMOTION:
-		loco.add_blend_point(_anim("ual/" + p[0]), p[1], -1, StringName(p[0]))
+	for i in GAITS.size():
+		loco.add_blend_point(_anim("ual/" + GAITS[i][0]), float(i), -1, StringName(GAITS[i][0]))
 	tree.add_node("locomotion", loco, Vector2(0, 0))
 	tree.add_node("ground_scale", AnimationNodeTimeScale.new(), Vector2(200, 0))
 	tree.connect_node("ground_scale", 0, "locomotion")
@@ -356,13 +402,22 @@ func _tree() -> AnimationNodeBlendTree:
 	swim.add_blend_point(_anim("ual/Swim_Idle"), 0.0, -1, &"Swim_Idle")
 	swim.add_blend_point(_anim("ual/Swim_Fwd"), 1.0, -1, &"Swim_Fwd")
 	tree.add_node("swim", swim, Vector2(0, 150))
-	tree.add_node("air", _anim("ual/Jump"), Vector2(0, 300))
+	tree.add_node("swim_scale", AnimationNodeTimeScale.new(), Vector2(200, 150))
+	tree.connect_node("swim_scale", 0, "swim")
+	var air := AnimationNodeBlendSpace1D.new()
+	air.min_space = -1.0
+	air.max_space = 1.0
+	air.add_blend_point(_anim("veralta/Fall"), -1.0, -1, &"Fall")
+	air.add_blend_point(_anim("veralta/Rise"), 1.0, -1, &"Rise")
+	tree.add_node("air", air, Vector2(0, 300))
 	tree.add_node("climb", _anim("veralta/Climb"), Vector2(0, 450))
 	tree.add_node("climb_scale", AnimationNodeTimeScale.new(), Vector2(200, 450))
 	tree.connect_node("climb_scale", 0, "climb")
 	tree.add_node("glide", _anim("veralta/Glide"), Vector2(0, 600))
 	tree.add_node("talk", _anim("ual/Idle_Talking"), Vector2(0, 750))
 	tree.add_node("sit", _anim("ual/Sitting_Idle"), Vector2(0, 900))
+	tree.add_node("work", _anim("ual/Fixing_Kneeling"), Vector2(0, 1050))
+	tree.add_node("sit_talk", _anim("ual/Sitting_Talking"), Vector2(0, 1200))
 	var transition := AnimationNodeTransition.new()
 	transition.xfade_time = CROSSFADE
 	for n in STATE_NAMES:
@@ -370,11 +425,13 @@ func _tree() -> AnimationNodeBlendTree:
 	tree.add_node("state", transition, Vector2(450, 300))
 	tree.connect_node("state", 0, "ground_scale")
 	tree.connect_node("state", 1, "air")
-	tree.connect_node("state", 2, "swim")
+	tree.connect_node("state", 2, "swim_scale")
 	tree.connect_node("state", 3, "climb_scale")
 	tree.connect_node("state", 4, "glide")
 	tree.connect_node("state", 5, "talk")
 	tree.connect_node("state", 6, "sit")
+	tree.connect_node("state", 7, "work")
+	tree.connect_node("state", 8, "sit_talk")
 	var one_shot := AnimationNodeOneShot.new()
 	one_shot.fadein_time = 0.1
 	one_shot.fadeout_time = 0.18

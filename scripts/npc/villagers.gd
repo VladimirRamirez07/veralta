@@ -14,7 +14,7 @@ const NAV_AABB := AABB(Vector3(-110.0, 0.6, 320.0), Vector3(220.0, 60.0, 200.0))
 const ROSTER := {
 	"marisol": {
 		"name": "Marisol",
-		"look": {"shirt": Color(0.78, 0.36, 0.42), "pants": Color(0.3, 0.26, 0.34), "skin": Color(0.78, 0.58, 0.44), "hair": Color(0.15, 0.1, 0.08), "apron": Color(0.95, 0.93, 0.88), "long_hair": true},
+		"look": {"body": "female", "shirt": Color(0.78, 0.36, 0.42), "pants": Color(0.3, 0.26, 0.34), "skin": Color(0.78, 0.58, 0.44), "hair": Color(0.15, 0.1, 0.08), "apron": Color(0.95, 0.93, 0.88), "long_hair": true},
 		"schedule": [
 			{"from": 6.0, "to": 21.0, "anchor": "posada_porch", "activity": "stand"},
 			{"from": 21.0, "to": 6.0, "anchor": "posada_door", "activity": "home"},
@@ -22,7 +22,7 @@ const ROSTER := {
 	},
 	"beto": {
 		"name": "Beto",
-		"look": {"shirt": Color(0.3, 0.55, 0.82), "pants": Color(0.55, 0.45, 0.32), "skin": Color(0.72, 0.52, 0.38), "hair": Color(0.1, 0.08, 0.06), "height": 0.72},
+		"look": {"body": "male", "shirt": Color(0.3, 0.55, 0.82), "pants": Color(0.55, 0.45, 0.32), "skin": Color(0.72, 0.52, 0.38), "hair": Color(0.1, 0.08, 0.06), "height": 0.72},
 		"schedule": [
 			{"from": 7.0, "to": 12.0, "anchor": "plaza", "activity": "wander", "radius": 12.0},
 			{"from": 12.0, "to": 14.0, "anchor": "posada_door", "activity": "stand"},
@@ -32,7 +32,7 @@ const ROSTER := {
 	},
 	"rosa": {
 		"name": "Capitana Rosa",
-		"look": {"shirt": Color(0.55, 0.18, 0.16), "pants": Color(0.16, 0.2, 0.3), "skin": Color(0.8, 0.62, 0.5), "hair": Color(0.45, 0.42, 0.4), "hat": Color(0.12, 0.15, 0.25)},
+		"look": {"body": "female", "shirt": Color(0.55, 0.18, 0.16), "pants": Color(0.16, 0.2, 0.3), "skin": Color(0.8, 0.62, 0.5), "hair": Color(0.45, 0.42, 0.4), "hat": Color(0.12, 0.15, 0.25)},
 		"schedule": [
 			{"from": 5.0, "to": 20.0, "anchor": "dock_end", "activity": "stand"},
 			{"from": 20.0, "to": 5.0, "anchor": "dock_end", "activity": "home"},
@@ -41,7 +41,7 @@ const ROSTER := {
 	"ulises": {
 		"name": "Ulises",
 		"navigation": false,
-		"look": {"shirt": Color(0.42, 0.46, 0.5), "pants": Color(0.25, 0.25, 0.28), "skin": Color(0.74, 0.6, 0.5), "hair": Color(0.85, 0.85, 0.82)},
+		"look": {"body": "male", "shirt": Color(0.42, 0.46, 0.5), "pants": Color(0.25, 0.25, 0.28), "skin": Color(0.74, 0.6, 0.5), "hair": Color(0.85, 0.85, 0.82)},
 		"schedule": [
 			{"from": 6.0, "to": 22.0, "anchor": "lighthouse_door", "activity": "wander", "radius": 4.0},
 			{"from": 22.0, "to": 6.0, "anchor": "lighthouse_door", "activity": "home"},
@@ -49,16 +49,16 @@ const ROSTER := {
 	},
 	"villager_fisher": {
 		"name": "Pescador",
-		"look": {"shirt": Color(0.36, 0.52, 0.44), "pants": Color(0.3, 0.32, 0.36), "skin": Color(0.66, 0.48, 0.36), "hair": Color(0.2, 0.15, 0.1), "hat": Color(0.82, 0.74, 0.5)},
+		"look": {"body": "male", "shirt": Color(0.36, 0.52, 0.44), "pants": Color(0.3, 0.32, 0.36), "skin": Color(0.66, 0.48, 0.36), "hair": Color(0.2, 0.15, 0.1), "hat": Color(0.82, 0.74, 0.5)},
 		"schedule": [
-			{"from": 5.0, "to": 17.0, "anchor": "dock_mid", "activity": "stand"},
+			{"from": 5.0, "to": 17.0, "anchor": "dock_mid", "activity": "stand", "pose": "work", "anim": "Fixing_Kneeling", "face": "dock_end"},
 			{"from": 17.0, "to": 21.0, "anchor": "plaza", "activity": "wander", "radius": 8.0},
 			{"from": 21.0, "to": 5.0, "anchor": "casa_5_door", "activity": "home"},
 		],
 	},
 	"villager_teacher": {
 		"name": "Maestra Inés",
-		"look": {"shirt": Color(0.88, 0.8, 0.55), "pants": Color(0.35, 0.38, 0.5), "skin": Color(0.84, 0.66, 0.54), "hair": Color(0.32, 0.2, 0.12), "long_hair": true},
+		"look": {"body": "female", "shirt": Color(0.88, 0.8, 0.55), "pants": Color(0.35, 0.38, 0.5), "skin": Color(0.84, 0.66, 0.54), "hair": Color(0.32, 0.2, 0.12), "long_hair": true},
 		"schedule": [
 			{"from": 8.0, "to": 16.0, "anchor": "plaza", "activity": "wander", "radius": 14.0},
 			{"from": 16.0, "to": 8.0, "anchor": "casa_7_door", "activity": "home"},
@@ -66,7 +66,7 @@ const ROSTER := {
 	},
 	"villager_vendor": {
 		"name": "Don Toño",
-		"look": {"shirt": Color(0.92, 0.9, 0.84), "pants": Color(0.4, 0.34, 0.28), "skin": Color(0.7, 0.52, 0.4), "hair": Color(0.25, 0.22, 0.2), "apron": Color(0.45, 0.6, 0.42)},
+		"look": {"body": "male", "shirt": Color(0.92, 0.9, 0.84), "pants": Color(0.4, 0.34, 0.28), "skin": Color(0.7, 0.52, 0.4), "hair": Color(0.25, 0.22, 0.2), "apron": Color(0.45, 0.6, 0.42)},
 		"schedule": [
 			{"from": 6.0, "to": 19.0, "anchor": "market", "activity": "stand"},
 			{"from": 19.0, "to": 6.0, "anchor": "casa_2_door", "activity": "home"},
@@ -74,15 +74,15 @@ const ROSTER := {
 	},
 	"villager_grandma": {
 		"name": "Doña Carmen",
-		"look": {"shirt": Color(0.6, 0.45, 0.62), "pants": Color(0.32, 0.28, 0.36), "skin": Color(0.8, 0.64, 0.54), "hair": Color(0.92, 0.92, 0.9), "height": 0.92},
+		"look": {"body": "female", "shirt": Color(0.6, 0.45, 0.62), "pants": Color(0.32, 0.28, 0.36), "skin": Color(0.8, 0.64, 0.54), "hair": Color(0.92, 0.92, 0.9), "height": 0.92},
 		"schedule": [
-			{"from": 7.0, "to": 18.0, "anchor": "plaza_bench", "activity": "stand"},
+			{"from": 7.0, "to": 18.0, "anchor": "plaza_bench", "activity": "stand", "pose": "sit", "face": "plaza_center"},
 			{"from": 18.0, "to": 7.0, "anchor": "casa_9_door", "activity": "home"},
 		],
 	},
 	"villager_kid": {
 		"name": "Sofi",
-		"look": {"shirt": Color(0.92, 0.55, 0.3), "pants": Color(0.3, 0.42, 0.62), "skin": Color(0.62, 0.44, 0.32), "hair": Color(0.12, 0.08, 0.06), "height": 0.68, "long_hair": true},
+		"look": {"body": "female", "shirt": Color(0.92, 0.55, 0.3), "pants": Color(0.3, 0.42, 0.62), "skin": Color(0.62, 0.44, 0.32), "hair": Color(0.12, 0.08, 0.06), "height": 0.68, "long_hair": true},
 		"schedule": [
 			{"from": 8.0, "to": 18.0, "anchor": "plaza", "activity": "wander", "radius": 10.0},
 			{"from": 18.0, "to": 8.0, "anchor": "casa_3_door", "activity": "home"},
@@ -91,7 +91,7 @@ const ROSTER := {
 	"villager_farmer": {
 		"name": "Don Ramiro",
 		"navigation": false,
-		"look": {"shirt": Color(0.62, 0.5, 0.32), "pants": Color(0.36, 0.3, 0.24), "skin": Color(0.7, 0.5, 0.36), "hair": Color(0.3, 0.28, 0.26), "hat": Color(0.85, 0.78, 0.55)},
+		"look": {"body": "male", "shirt": Color(0.62, 0.5, 0.32), "pants": Color(0.36, 0.3, 0.24), "skin": Color(0.7, 0.5, 0.36), "hair": Color(0.3, 0.28, 0.26), "hat": Color(0.85, 0.78, 0.55)},
 		"schedule": [
 			{"from": 6.0, "to": 18.0, "anchor": "windmill_field", "activity": "wander", "radius": 7.0},
 			{"from": 18.0, "to": 6.0, "anchor": "windmill_door", "activity": "home"},
@@ -120,9 +120,11 @@ func setup(props: IslandProps, terrain: IslandTerrain, cycle: DayNight, player: 
 		resident.schedule = data.schedule
 		resident.anchors = anchors
 		resident.day_night = cycle
+		resident.player = player
 		resident.use_navigation = data.get("navigation", true)
 		add_child(resident)
 		npcs[id] = resident
+	_build_bench()
 	kiko = Kiko.new()
 	kiko.name = "Kiko"
 	kiko.player = player
@@ -130,6 +132,76 @@ func setup(props: IslandProps, terrain: IslandTerrain, cycle: DayNight, player: 
 	add_child(kiko)
 	kiko.global_position = anchors.kiko_spot
 	_bake_navigation()
+
+
+## Cada tanto, dos vecinos desocupados que se cruzan se quedan conversando.
+const CHAT_DISTANCE: float = 4.5
+const CHAT_CHECK_INTERVAL: float = 1.5
+var _chat_timer: float = 0.0
+var _chat_rng := RandomNumberGenerator.new()
+
+
+func _process(delta: float) -> void:
+	_chat_timer -= delta
+	if _chat_timer > 0.0:
+		return
+	_chat_timer = CHAT_CHECK_INTERVAL
+	var free: Array[Npc] = []
+	for n in npcs.values():
+		if (n as Npc).can_chat():
+			free.append(n)
+	for i in free.size():
+		var a := free[i]
+		if not a.can_chat():
+			continue
+		for j in range(i + 1, free.size()):
+			var b := free[j]
+			if b.can_chat() and a.global_position.distance_to(b.global_position) < CHAT_DISTANCE:
+				var duration := _chat_rng.randf_range(8.0, 14.0)
+				a.start_chat(b, duration, true)
+				b.start_chat(a, duration, false)
+				break
+
+
+## Banca de la plaza donde se sienta Dona Carmen, detras de su lugar y de
+## frente a la fuente.
+func _build_bench() -> void:
+	var spot: Vector3 = anchors.plaza_bench
+	var to_center: Vector3 = anchors.plaza_center - spot
+	to_center.y = 0.0
+	var facing := to_center.normalized()
+	var bench := StaticBody3D.new()
+	bench.name = "PlazaBench"
+	add_child(bench)
+	bench.global_position = spot - facing * 0.32
+	bench.rotation.y = atan2(facing.x, facing.z)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.5, 0.34, 0.22)
+	wood.roughness = 0.85
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.18, 0.17, 0.16)
+	iron.roughness = 0.6
+	var parts := [
+		[Vector3(1.7, 0.07, 0.46), Vector3(0, 0.44, 0), wood],
+		[Vector3(1.7, 0.32, 0.05), Vector3(0, 0.72, -0.22), wood],
+	]
+	for x in [-0.72, 0.72]:
+		parts.append([Vector3(0.06, 0.44, 0.42), Vector3(x, 0.22, 0), iron])
+		parts.append([Vector3(0.05, 0.62, 0.05), Vector3(x, 0.6, -0.22), iron])
+	for p in parts:
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = p[0]
+		mi.mesh = box
+		mi.material_override = p[2]
+		mi.position = p[1]
+		bench.add_child(mi)
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(1.7, 0.48, 0.46)
+	shape.shape = box_shape
+	shape.position = Vector3(0, 0.24, 0)
+	bench.add_child(shape)
 
 
 func npc(id: String) -> Npc:
@@ -143,6 +215,7 @@ func _build_anchors(props: IslandProps) -> void:
 	anchors.plaza = _ground(center + Vector3(0.0, 0, -5.5))
 	anchors.market = _ground(center + Vector3(6.0, 0, -7.0))
 	anchors.plaza_bench = _ground(center + Vector3(-7.0, 0, 5.0))
+	anchors.plaza_center = _ground(center)
 	for child in plaza.get_children():
 		if child is Node3D and (child.name == "Posada" or child.name.begins_with("Casa")):
 			var depth := 8.0 if child.name == "Posada" else 6.5

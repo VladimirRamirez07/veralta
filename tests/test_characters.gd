@@ -13,6 +13,10 @@ extends SceneTree
 ## 5. Lia sigue al jugador: suelo, aire, nado, salto y conversacion; la
 ##    linterna va colgada de la cadera.
 ## 6. Cada habitante tiene su personaje y habla con la animacion de hablar.
+## 7. La vida del pueblo: miran a Lia, la saludan con burbujas, conversan
+##    entre ellos, Dona Carmen se sienta en su banca y el pescador remienda.
+## 8. La charla de todos los dias: saludo segun la hora, menu de temas,
+##    novedades segun la historia y una parte nueva de su vida cada vez.
 
 const ISLAND: String = "res://scenes/world/island.tscn"
 
@@ -36,6 +40,8 @@ func _run() -> void:
 	_test_clips()
 	await _test_player()
 	await _test_villagers()
+	await _test_village_life()
+	_test_daily_talk()
 	_finish()
 
 
@@ -105,7 +111,13 @@ func _test_model() -> void:
 	await _frames(12)
 	var b := model.skeleton.get_bone_pose_rotation(knee)
 	_expect(a.angle_to(b) > 0.02, "Al caminar las piernas se mueven")
-	_expect(is_equal_approx(float(model.animation_tree.get("parameters/locomotion/blend_position")), 1.6), "La mezcla del suelo sigue la velocidad")
+	await _frames(30)
+	_expect(absf(float(model.animation_tree.get("parameters/locomotion/blend_position")) - CharacterModel.gait_position(1.6)) < 0.05, "La mezcla del suelo sigue la velocidad")
+	_expect(CharacterModel.gait_position(1.3) == 1.0, "A paso de paseo solo camina")
+	_expect(CharacterModel.gait_position(7.5) == 3.0 and CharacterModel.gait_position(0.0) == 0.0, "Quieto y corriendo usan sus andares")
+	for sp in [1.3, 4.5, 7.5]:
+		var ratio: float = sp / CharacterModel.gait_speed(CharacterModel.gait_position(sp))
+		_expect(ratio > 0.8 and ratio < 1.45, "A %.1f m/s los pies van casi a la velocidad del cuerpo (%.2f)" % [sp, ratio])
 	for s in [CharacterModel.State.SWIM, CharacterModel.State.CLIMB, CharacterModel.State.GLIDE, CharacterModel.State.TALK, CharacterModel.State.GROUND]:
 		model.set_state(s)
 		await _frames(3)
@@ -119,6 +131,13 @@ func _test_model() -> void:
 func _test_clips() -> void:
 	var lib: AnimationLibrary = CharacterModel._clips
 	_expect(lib != null and lib.has_animation("Climb") and lib.has_animation("Glide"), "Existen los clips de trepar y planear")
+	for clip in ["Rise", "Fall", "Land_Soft", "Land_Hard"]:
+		_expect(lib != null and lib.has_animation(clip), "Existe el clip %s" % clip)
+	if lib and lib.has_animation("Land_Soft"):
+		var land := lib.get_animation("Land_Soft")
+		_expect(land.loop_mode == Animation.LOOP_NONE and land.length < 0.6, "El aterrizaje suave es corto y de un tiro (%.2f s)" % land.length)
+		var hips := land.find_track(NodePath("%GeneralSkeleton:Hips"), Animation.TYPE_POSITION_3D)
+		_expect(hips >= 0 and land.position_track_interpolate(hips, land.length * 0.25).y < land.position_track_interpolate(hips, land.length).y - 0.03, "Al aterrizar la cadera baja y vuelve a subir")
 	if lib == null or not lib.has_animation("Climb"):
 		return
 	var climb := lib.get_animation("Climb")
@@ -138,7 +157,7 @@ func _test_player() -> void:
 	_expect(lia != null and lia.body_type == "female", "Lia es un personaje animado")
 	if lia == null:
 		return
-	for part in ["Scarf", "Backpack", "LanternMount"]:
+	for part in ["Scarf", "Backpack", "LanternMount", "BeltMount"]:
 		_expect(lia.skeleton.find_children(part, "Node3D", true, false).size() == 1, "Lia lleva %s" % part)
 	var spot := IslandData.ground_point(-14.0, 392.0)
 	player.teleport(spot + Vector3.UP * 0.1, 0.0)
@@ -146,8 +165,9 @@ func _test_player() -> void:
 	_expect(lia.state == CharacterModel.State.GROUND, "En el suelo Lia usa la animacion del suelo")
 	var lantern: Node3D = model.get_node("Body/Lantern")
 	var mount := lia.skeleton.find_children("LanternMount", "Node3D", true, false)[0] as Node3D
-	_expect(lantern.global_position.distance_to(mount.global_position) < 0.05, "La linterna cuelga de la cadera")
-	_expect(lantern.global_position.y < player.global_position.y + 1.2 and lantern.global_position.y > player.global_position.y + 0.5, "La linterna queda a la altura de la cadera")
+	_expect(lantern.global_position.distance_to(mount.global_position + Vector3.DOWN * 0.16) < 0.05, "La linterna cuelga de la mano derecha")
+	var hand := lia.bone_global_transform("RightHand").origin
+	_expect(lantern.global_position.distance_to(hand) < 0.3, "La linterna queda pegada a la mano (%.2f m)" % lantern.global_position.distance_to(hand))
 	# En el aire.
 	player.teleport(spot + Vector3.UP * 12.0, 0.0)
 	await _frames(6)
@@ -159,6 +179,8 @@ func _test_player() -> void:
 	player.teleport(sea, 0.0)
 	await _frames(30)
 	_expect(player.is_swimming() and lia.state == CharacterModel.State.SWIM, "En el agua Lia nada")
+	var belt := lia.skeleton.find_children("BeltMount", "Node3D", true, false)[0] as Node3D
+	_expect(lantern.global_position.distance_to(belt.global_position + Vector3.DOWN * 0.16) < 0.05, "Al nadar la linterna va en el cinturon")
 	# Conversando.
 	player.teleport(spot + Vector3.UP * 0.1, 0.0)
 	await _frames(30)
@@ -167,9 +189,9 @@ func _test_player() -> void:
 	_expect(lia.state == CharacterModel.State.TALK, "Al conversar Lia usa la animacion de hablar")
 	model.set("talking", false)
 	await _frames(3)
-	player.jumped.emit()
+	model._on_landed(8.0)
 	await _frames(2)
-	_expect(lia.is_playing_action(), "Al saltar se ve el impulso")
+	_expect(lia.is_playing_action(), "Al caer de un salto se ve el aterrizaje")
 
 
 func _test_villagers() -> void:
@@ -195,6 +217,111 @@ func _test_villagers() -> void:
 	marisol.end_talk()
 	await _frames(10)
 	_expect(character.state == CharacterModel.State.GROUND, "Al terminar vuelve a su animacion normal")
+
+
+func _test_village_life() -> void:
+	var villagers: Villagers = _world.villagers
+	var player: Player = _world.player
+	_world.day_night.set_time(10.0)
+	for n in villagers.npcs.values():
+		(n as Npc).refresh_schedule(true)
+	await _frames(20)
+	# Dona Carmen, sentada en su banca.
+	var carmen: Npc = villagers.npcs.villager_grandma
+	var carmen_model := FigureBuilder.character_of(carmen._body)
+	await _frames(10)
+	_expect(villagers.has_node("PlazaBench"), "La plaza tiene una banca")
+	_expect(carmen_model.state == CharacterModel.State.SIT, "Dona Carmen se sienta en su banca")
+	var fisher: Npc = villagers.npcs.villager_fisher
+	_expect(FigureBuilder.character_of(fisher._body).state == CharacterModel.State.WORK, "El pescador remienda sus redes")
+	# Lia pasa cerca: la miran y la saludan.
+	carmen.greet_cooldown = 0.0
+	player.teleport(carmen.global_position + Vector3(2.5, 0.2, 0.0), 0.0)
+	await _frames(45)
+	_expect(carmen.bubble.visible, "Al pasar Lia cerca, la saludan con una burbuja")
+	_expect(carmen_model.poser.look_weight > 0.5, "Miran a Lia cuando la tienen cerca")
+	_expect(carmen.greet_cooldown > 30.0, "No vuelven a saludar enseguida")
+	# Al hablarle sentada, conversa sentada.
+	carmen.start_talk(player)
+	await _frames(6)
+	_expect(carmen_model.state == CharacterModel.State.SIT_TALK, "Sentada, habla sin levantarse")
+	carmen.end_talk()
+	player.teleport(IslandData.ground_point(-14.0, 392.0) + Vector3.UP * 0.1, 0.0)
+	# Dos vecinos que se cruzan conversan.
+	var a: Npc = villagers.npcs.villager_teacher
+	var b: Npc = villagers.npcs.villager_kid
+	for n in [a, b]:
+		n.chat_cooldown = 0.0
+		n._has_target = false
+		n._wander_wait = 30.0
+	b.global_position = a.global_position + Vector3(2.0, 0.0, 0.0)
+	await _frames(150)
+	_expect(a.is_chatting() and a.chat_partner == b and b.chat_partner == a, "Dos vecinos cerca se ponen a conversar")
+	_expect(FigureBuilder.character_of(a._body).state == CharacterModel.State.TALK, "Conversando usan la animacion de hablar")
+	_expect(a.bubble.visible or b.bubble.visible, "Se ve lo que se dicen")
+	# Si Lia le habla a uno, la charla entre ellos termina.
+	a.start_talk(player)
+	await _frames(3)
+	_expect(not a.is_chatting() and not b.is_chatting(), "Si Lia les habla, dejan su charla")
+	a.end_talk()
+
+
+func _test_daily_talk() -> void:
+	_expect(DialogueLibrary.time_slot(8.0) == "morning" and DialogueLibrary.time_slot(14.0) == "afternoon" and DialogueLibrary.time_slot(19.5) == "evening" and DialogueLibrary.time_slot(23.0) == "night", "La hora del dia elige el saludo")
+	var talk := DialogueLibrary.talk_data()
+	for id in ["marisol", "beto", "rosa", "ulises", "villager_fisher", "villager_teacher", "villager_vendor", "villager_grandma", "villager_kid", "villager_farmer"]:
+		_expect(DialogueLibrary.has_talk(id), "%s tiene charla de todos los dias" % id)
+		var person: Dictionary = talk.get(id, {})
+		_expect((person.get("about", []) as Array).size() >= 3, "%s cuenta al menos tres cosas de su vida" % id)
+		_expect((person.get("barks", []) as Array).size() >= 2, "%s tiene saludos para las burbujas" % id)
+	# Con la historia ya empezada, Marisol usa la charla de todos los dias.
+	var gs := Game.state()
+	gs.set_flag("met_marisol")
+	gs.set_flag("marisol_saw_kiko")
+	gs.set_flag("quest_recetas_start")
+	var convo := DialogueLibrary.pick("villager_teacher", false, 8.5, "Maestra Inés", 3)
+	_expect(convo.get("id") == "hub", "Sin nada de historia pendiente, se arma la charla de todos los dias")
+	var greeting: String = convo.lines[0][1]
+	_expect((talk.villager_teacher.greet.morning as Array).has(greeting), "De manana saluda con un saludo de manana")
+	var texts: Array = (convo.choices as Array).map(func(c: Dictionary) -> String: return c.text)
+	_expect(texts.size() == 3 and texts.has(talk.hub.news) and texts.has(talk.hub.about) and texts.has(talk.hub.bye), "El menu trae novedades, su vida y despedirse")
+	var again := DialogueLibrary.pick("villager_teacher", false, 9.0, "Maestra Inés", 3)
+	_expect((talk.villager_teacher.again as Array).has(again.lines[0][1]), "Si ya hablaron hoy, lo nota")
+	var about_choice: Dictionary = (convo.choices as Array).filter(func(c: Dictionary) -> bool: return c.text == talk.hub.about)[0]
+	gs.set_flag(about_choice.set_flag)
+	var next := DialogueLibrary.pick("villager_teacher", false, 15.0, "Maestra Inés", 4)
+	var next_about: Dictionary = (next.choices as Array).filter(func(c: Dictionary) -> bool: return c.text == talk.hub.about)[0]
+	_expect(next_about.set_flag != about_choice.set_flag, "Cada vez cuenta una parte nueva de su vida")
+	# En la caja de dialogo, despues de un tema se vuelve al menu.
+	var box: DialogueBox = _world.dialogue_box
+	var hub := DialogueLibrary.pick("villager_vendor", false, 10.0, "Don Toño", 7)
+	box.start(hub)
+	box.advance()
+	box.advance()
+	_expect(box.choices_visible(), "Despues del saludo aparece el menu de temas")
+	box.choose(0)
+	box.advance()
+	box.advance()
+	_expect(box.choices_visible() and (hub.choices as Array).size() == 2, "Despues de un tema vuelve el menu, sin ese tema")
+	box.choose((hub.choices as Array).size() - 1)
+	box.advance()
+	box.advance()
+	_expect(not box.is_active, "Despedirse termina la charla")
+	box.force_end()
+	# Las novedades siguen la historia.
+	gs.set_flag("faro_lit")
+	var seen_lit := false
+	var seen_dark := false
+	for i in 60:
+		var n := DialogueLibrary.pick_news("villager_vendor", false, 10.0)
+		if n.contains("alumbrar"):
+			seen_lit = true
+		if n.contains("lleva un año apagado"):
+			seen_dark = true
+	_expect(seen_lit and not seen_dark, "Las novedades cambian segun como va la historia")
+	# Los de la historia siguen teniendo sus conversaciones de mision primero.
+	gs.flags.erase("met_rosa")
+	_expect(DialogueLibrary.pick("rosa", false, 10.0, "", 5).get("id") == "intro", "Las conversaciones de historia van antes que la charla")
 
 
 func _finish() -> void:
