@@ -87,6 +87,7 @@ func _ready() -> void:
 	day_night.day_started.connect(_on_day_started)
 	player.lantern.ran_out.connect(func() -> void: zone_banner.show_message("La linterna se quedó sin aceite", "Recárgala en un farol"))
 	props.set_lamps_lit(day_night.is_night())
+	props.village.attach(day_night)
 	villagers.setup(props, terrain, day_night, player, map_data)
 	for npc in villagers.npcs.values():
 		(npc as Npc).talk_requested.connect(_on_talk_requested)
@@ -113,6 +114,7 @@ func _ready() -> void:
 	# Durante las cinematicas solo se ven el dialogo y las franjas.
 	cutscenes.started.connect(func(_id: String) -> void: _set_hud_for_cutscene(true))
 	cutscenes.finished.connect(func(_id: String) -> void: _set_hud_for_cutscene(false))
+	interiors.day_night = day_night
 	interiors.setup(player, cinema, villagers.kiko, villagers.anchors, props.landmark_nodes.lighthouse)
 	interiors.entered.connect(func(id: String) -> void: zone_banner.show_message(Interiors.ROOMS[id].name))
 	story.setup(self, cutscenes, interiors, cinematics_enabled)
