@@ -13,6 +13,10 @@ static func settings() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node("Settings")
 
 
+static func sound() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("Sound")
+
+
 static func saves() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node("SaveManager")
 
